@@ -18,6 +18,9 @@ class ActionRequest(BaseModel):
     description: Optional[str] = ""
     context: Optional[Dict[str, Any]] = Field(default_factory=dict)
     timestamp: Optional[str] = None
+    idempotency_key: Optional[str] = Field(None, description="Unique key to prevent duplicate spend reservations")
+    auth_token: Optional[str] = Field(None, description="Per-agent authentication token")
+    request_signature: Optional[str] = Field(None, description="HMAC-SHA256 request-bound signature")
 
 class ActionResponse(BaseModel):
     request_id: str

@@ -9,6 +9,7 @@ class AuditService:
     """Person 2 Deliverable: Cryptographic SHA-256 Hash Chain Audit Ledger"""
     def __init__(self):
         self.ledger: List[Dict[str, Any]] = []
+        self.checkpoints: List[Dict[str, Any]] = []
         self.latest_hash: str = "GENESIS_BLOCK_00000000000000000000000000000000000000000000000000000000"
 
     def log_event(
@@ -55,5 +56,24 @@ class AuditService:
                 return False
             prev_hash = block["hash"]
         return True
+
+    def create_checkpoint(self) -> Dict[str, Any]:
+        """Record a cryptographically signed integrity checkpoint of the current ledger state."""
+        integrity_ok = self.verify_integrity()
+        ts = datetime.now().isoformat()
+        payload = {
+            "checkpoint_index": len(self.checkpoints) + 1,
+            "block_count": len(self.ledger),
+            "latest_block_hash": self.latest_hash,
+            "integrity_verified": integrity_ok,
+            "timestamp": ts,
+        }
+        cp_hash = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+        payload["checkpoint_hash"] = cp_hash
+        self.checkpoints.append(payload)
+        return payload
+
+    def get_checkpoints(self) -> List[Dict[str, Any]]:
+        return list(self.checkpoints)
 
 audit_service = AuditService()

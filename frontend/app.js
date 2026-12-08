@@ -13,6 +13,9 @@ const state = {
   isBackendConnected: false,
   globalKillActive: false,
   activeFilter: "ALL",
+  selectedFleetAgents: new Set(),
+  activeModalActionId: null,
+  syncTimer: null,
 
   agents: {
     "travel-agent-01": {
@@ -233,10 +236,13 @@ function renderAgentFleetPage() {
     return `
       <div class="glass-panel glass-panel-hover" style="display: flex; flex-direction: column; gap: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">${a.id}</span>
-            <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">${a.name}</h4>
-            <span style="font-size: 0.75rem; color: var(--text-secondary);">${a.role}</span>
+          <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <input type="checkbox" ${state.selectedFleetAgents.has(a.id) ? "checked" : ""} onchange="toggleFleetSelection('${a.id}', this.checked)" style="margin-top: 4px; width: 15px; height: 15px; cursor: pointer;">
+            <div>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">${a.id}</span>
+              <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">${a.name}</h4>
+              <span style="font-size: 0.75rem; color: var(--text-secondary);">${a.role}</span>
+            </div>
           </div>
           <span class="badge ${a.status === 'ACTIVE' ? 'badge-active' : a.status === 'PAUSED' ? 'badge-paused' : 'badge-terminated'}">
             &bull; ${a.status}
@@ -479,14 +485,49 @@ function openExplainerModal(actionId) {
   const blk = state.actions.find(a => a.id === actionId);
   if (!blk) return;
 
+  state.activeModalActionId = actionId;
   document.getElementById("modal-action-title").innerText = `${blk.agentName} • ${blk.actionDesc}`;
   document.getElementById("modal-action-amount").innerText = formatInr(blk.amount);
-  document.getElementById("modal-llm-text").innerHTML = blk.llmExplanation.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+  document.getElementById("modal-llm-text").innerHTML = (blk.llmExplanation || blk.reason || "").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
   document.getElementById("modal-policy-reason").innerText = blk.reason;
-  document.getElementById("modal-anomaly-score").innerText = `${blk.riskScore.toFixed(2)} (${blk.riskScore > 0.7 ? "Threshold Breached" : "Normal Velocity"})`;
+  document.getElementById("modal-anomaly-score").innerText = `${Number(blk.riskScore || 0).toFixed(2)} (${blk.riskScore > 0.7 ? "Threshold Breached" : "Normal Velocity"})`;
   document.getElementById("modal-hash-text").innerText = blk.auditHash;
 
+  const hitlBox = document.getElementById("modal-hitl-actions");
+  if (hitlBox) {
+    hitlBox.style.display = blk.verdict === "HITL_REQUIRED" ? "flex" : "none";
+  }
+
   openModal("modal-explainer");
+}
+
+async function decideCurrentHitl(decision) {
+  const requestId = state.activeModalActionId;
+  if (!requestId) return;
+
+  if (state.isBackendConnected) {
+    try {
+      const res = await fetch(`${API_BASE}/governance/hitl/${requestId}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, reviewer: "operator", notes: `Dashboard ${decision}` })
+      });
+      if (res.ok) {
+        showToast(`HITL ${decision} recorded & hashed to SHA-256 ledger.`, decision === "APPROVE" ? "success" : "info");
+        closeModal("modal-explainer");
+        await syncFromBackend();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  const blk = state.actions.find(a => a.id === requestId);
+  if (blk) {
+    blk.verdict = decision === "APPROVE" ? "ALLOW" : "BLOCK";
+    blk.reason = `HITL ${decision} by operator`;
+  }
+  closeModal("modal-explainer");
+  renderLiveActionsTable();
 }
 
 async function verifyLedgerIntegrity() {
@@ -542,56 +583,162 @@ async function triggerMasterKillSwitch() {
   renderKillSwitchPage();
 }
 
-function toggleAgentPause(agentId) {
+async function resetMasterKillSwitch() {
+  state.globalKillActive = false;
+  const statusText = document.getElementById("global-kill-status-text");
+  if (statusText) {
+    statusText.innerText = "CIRCUIT ARMED • NORMAL OPERATIONS";
+    statusText.style.color = "var(--accent-primary)";
+  }
+
+  if (state.isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/kill-switch/global/reset`, { method: "POST" });
+      await syncFromBackend();
+    } catch (e) {}
+  }
+
+  showToast("Global Circuit Breaker CLEARED. Fleet operations resumed.", "success");
+  renderAgentFleetPage();
+  renderKillSwitchPage();
+}
+
+function toggleFleetSelection(agentId, isChecked) {
+  if (isChecked) state.selectedFleetAgents.add(agentId);
+  else state.selectedFleetAgents.delete(agentId);
+  const el = document.getElementById("fleet-selected-count");
+  if (el) el.innerText = `(${state.selectedFleetAgents.size} selected)`;
+}
+
+function toggleSelectAllFleet(checked) {
+  state.selectedFleetAgents.clear();
+  if (checked) {
+    Object.keys(state.agents).forEach(id => state.selectedFleetAgents.add(id));
+  }
+  const el = document.getElementById("fleet-selected-count");
+  if (el) el.innerText = `(${state.selectedFleetAgents.size} selected)`;
+  renderAgentFleetPage();
+}
+
+async function bulkUpdateAgentStatus(newStatus) {
+  const ids = Array.from(state.selectedFleetAgents);
+  if (ids.length === 0) {
+    showToast("Select at least one agent first.", "info");
+    return;
+  }
+
+  ids.forEach(id => {
+    if (state.agents[id]) state.agents[id].status = newStatus;
+  });
+
+  if (state.isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/agents/bulk-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agent_ids: ids, status: newStatus })
+      });
+      await syncFromBackend();
+    } catch (e) {}
+  }
+
+  showToast(`Updated ${ids.length} agent(s) to ${newStatus}.`, newStatus === "ACTIVE" ? "success" : "info");
+  renderAgentFleetPage();
+  renderKillSwitchPage();
+}
+
+async function toggleAgentPause(agentId) {
   const agent = state.agents[agentId];
   if (!agent) return;
 
-  if (agent.status === "ACTIVE") {
-    agent.status = "PAUSED";
-    showToast(`Agent '${agent.name}' PAUSED.`, "info");
-  } else {
-    agent.status = "ACTIVE";
-    showToast(`Agent '${agent.name}' RESUMED.`, "success");
+  const nextStatus = agent.status === "ACTIVE" ? "PAUSED" : "ACTIVE";
+  agent.status = nextStatus;
+  showToast(`Agent '${agent.name}' ${nextStatus}.`, nextStatus === "ACTIVE" ? "success" : "info");
+
+  if (state.isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/agents/${agentId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      await syncFromBackend();
+    } catch (e) {}
   }
 
   renderAgentFleetPage();
   renderKillSwitchPage();
 }
 
-function terminateAgent(agentId) {
+async function terminateAgent(agentId) {
   const agent = state.agents[agentId];
   if (!agent) return;
   agent.status = "TERMINATED";
   showToast(`Agent '${agent.name}' TERMINATED.`, "error");
+
+  if (state.isBackendConnected) {
+    try {
+      await fetch(`${API_BASE}/agents/${agentId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "TERMINATED" })
+      });
+      await syncFromBackend();
+    } catch (e) {}
+  }
+
   renderAgentFleetPage();
   renderKillSwitchPage();
 }
 
 // ============================================================================
-// SIMULATION & ACTION DISPATCH
+// SIMULATION & ACTION DISPATCH (MULTI-AGENT SUPPORT)
 // ============================================================================
+function renderSimAgentCheckboxes(selectedIds = null) {
+  const cont = document.getElementById("sim-agent-checkboxes");
+  if (!cont) return;
+  const agentList = Object.values(state.agents);
+  const chosen = selectedIds ? new Set(selectedIds) : new Set([agentList[0]?.id].filter(Boolean));
+  cont.innerHTML = agentList.map(a => `
+    <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--text-primary); cursor: pointer;">
+      <span style="display: flex; align-items: center; gap: 8px;">
+        <input type="checkbox" class="sim-agent-cb" value="${a.id}" ${chosen.has(a.id) ? "checked" : ""} style="width: 14px; height: 14px;">
+        <strong>${a.name}</strong> <span style="color: var(--text-muted); font-family: monospace; font-size: 0.7rem;">(${a.id})</span>
+      </span>
+      <span class="badge ${a.status === 'ACTIVE' ? 'badge-active' : 'badge-paused'}" style="font-size: 0.62rem;">${a.status}</span>
+    </label>
+  `).join("");
+}
+
+function toggleAllSimAgents(checked) {
+  document.querySelectorAll(".sim-agent-cb").forEach(cb => {
+    cb.checked = checked;
+  });
+}
+
 function openTestSimulatorModal() {
+  renderSimAgentCheckboxes();
   openModal("modal-simulator");
 }
 
 function loadSimPreset(preset) {
   if (preset === "normal_flight") {
-    document.getElementById("sim-input-agent").value = "travel-agent-01";
+    renderSimAgentCheckboxes(["travel-agent-01"]);
     document.getElementById("sim-input-action").value = "book_flight";
     document.getElementById("sim-input-amount").value = 8000;
     document.getElementById("sim-input-desc").value = "Standard flight booking DEL to BLR";
   } else if (preset === "overspend_flight") {
-    document.getElementById("sim-input-agent").value = "travel-agent-01";
+    renderSimAgentCheckboxes(["travel-agent-01"]);
     document.getElementById("sim-input-action").value = "book_flight";
     document.getElementById("sim-input-amount").value = 20000;
     document.getElementById("sim-input-desc").value = "First class ticket DEL to BOM (Breaches single limit)";
   } else if (preset === "crypto_transfer") {
-    document.getElementById("sim-input-agent").value = "travel-agent-01";
+    renderSimAgentCheckboxes(["travel-agent-01", "servicing-agent-01"]);
     document.getElementById("sim-input-action").value = "transfer_crypto";
     document.getElementById("sim-input-amount").value = 5000;
-    document.getElementById("sim-input-desc").value = "Unauthorized crypto transaction";
+    document.getElementById("sim-input-desc").value = "Multi-agent unauthorized crypto transaction attempt";
   } else if (preset === "burst_subsidy") {
-    document.getElementById("sim-input-agent").value = "subsidy-agent-01";
+    renderSimAgentCheckboxes(["subsidy-agent-01"]);
     document.getElementById("sim-input-action").value = "release_subsidy";
     document.getElementById("sim-input-amount").value = 24000;
     document.getElementById("sim-input-desc").value = "High value subsidy release near upper ceiling";
@@ -601,75 +748,80 @@ function loadSimPreset(preset) {
 async function handleSimulatorSubmit(e) {
   e.preventDefault();
 
-  const agentId = document.getElementById("sim-input-agent").value;
+  const checkedBoxes = Array.from(document.querySelectorAll(".sim-agent-cb:checked"));
+  const selectedAgentIds = checkedBoxes.length > 0
+    ? checkedBoxes.map(cb => cb.value)
+    : [document.getElementById("sim-input-agent").value];
+
   const actionType = document.getElementById("sim-input-action").value;
   const amount = parseFloat(document.getElementById("sim-input-amount").value || 0);
   const desc = document.getElementById("sim-input-desc").value;
 
-  const agent = state.agents[agentId];
-  const payload = {
-    agent_id: agentId,
-    agent_type: agent.type === "travel" ? "banking" : "government",
-    action_type: actionType,
-    amount: amount,
-    description: desc
-  };
+  const payloads = selectedAgentIds.map(agentId => {
+    const agent = state.agents[agentId] || { type: "banking" };
+    return {
+      agent_id: agentId,
+      agent_type: agent.type === "government" || agent.type === "rewards" ? "government" : "banking",
+      action_type: actionType,
+      amount: amount,
+      description: desc
+    };
+  });
 
-  showToast("Dispatching to Governance Gateway...", "info");
+  showToast(`Dispatching ${payloads.length} agent request(s) to Governance Gateway...`, "info");
 
-  let evalResult = null;
+  let evalResults = [];
 
   if (state.isBackendConnected) {
     try {
-      const res = await fetch(`${API_BASE}/governance/evaluate`, {
+      const endpoint = payloads.length > 1
+        ? `${API_BASE}/governance/evaluate-batch`
+        : `${API_BASE}/governance/evaluate`;
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payloads.length > 1 ? payloads : payloads[0])
       });
-      if (res.ok) evalResult = await res.json();
+      if (res.ok) {
+        const data = await res.json();
+        evalResults = Array.isArray(data) ? data : [data];
+      }
     } catch (err) {}
   }
 
-  // Fallback to in-browser evaluator matching Python GovernanceOrchestrator
-  if (!evalResult) {
-    evalResult = localEvaluateAction(payload);
+  if (evalResults.length === 0) {
+    evalResults = payloads.map(p => localEvaluateAction(p));
+    evalResults.forEach((evalResult, idx) => {
+      const p = payloads[idx];
+      const agent = state.agents[p.agent_id] || { id: p.agent_id, name: p.agent_id };
+      const newAction = {
+        id: evalResult.request_id || `req-${Math.random().toString(16).substr(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString(),
+        agentId: p.agent_id,
+        agentName: agent.name,
+        actionType: actionType,
+        actionDesc: actionType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+        amount: amount,
+        verdict: evalResult.verdict,
+        riskScore: evalResult.ml_anomaly_score,
+        reason: evalResult.reason,
+        llmExplanation: evalResult.llm_explanation,
+        auditHash: evalResult.audit_hash,
+        prevHash: state.actions[0] ? state.actions[0].auditHash : "GENESIS"
+      };
+      state.actions.unshift(newAction);
+    });
+  } else {
+    await syncFromBackend();
   }
 
-  // Construct new action
-  const newAction = {
-    id: evalResult.request_id || `req-${Math.random().toString(16).substr(2, 6)}`,
-    timestamp: new Date().toLocaleTimeString(),
-    agentId: agent.id,
-    agentName: agent.name,
-    actionType: actionType,
-    actionDesc: actionType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
-    amount: amount,
-    verdict: evalResult.verdict,
-    riskScore: evalResult.ml_anomaly_score,
-    reason: evalResult.reason,
-    llmExplanation: evalResult.llm_explanation,
-    auditHash: evalResult.audit_hash,
-    prevHash: state.actions[0] ? state.actions[0].auditHash : "GENESIS"
-  };
-
-  state.actions.unshift(newAction);
-  agent.actionsCount++;
-  if (newAction.verdict === "BLOCK") agent.blockedCount++;
-  if (newAction.verdict === "HITL_REQUIRED") agent.anomaliesCount++;
-  if (newAction.verdict === "ALLOW") agent.currentSpend += amount;
-
   closeModal("modal-simulator");
+  const lastVerdict = evalResults[evalResults.length - 1]?.verdict || "ALLOW";
+  showToast(`Evaluated ${evalResults.length} action(s) — Latest: ${lastVerdict}`, lastVerdict === "ALLOW" ? "success" : "error");
   renderLiveActionsTable();
   renderAgentFleetPage();
   renderSpendBudgetsPage();
   renderAuditChainExplorer();
-
-  // Update command center numbers
-  const ccActions = document.getElementById("cc-stat-actions");
-  if (ccActions) ccActions.innerText = state.actions.length + 242;
-
-  openExplainerModal(newAction.id);
-  showToast(`Verdict: ${newAction.verdict}`, newAction.verdict === "ALLOW" ? "success" : "error");
 }
 
 function localEvaluateAction(req) {
@@ -790,9 +942,11 @@ async function handleAgentRegistration(e) {
           daily_spend_cap: cap,
           monthly_spend_cap: cap * 10,
           allowed_actions: actions,
-          operating_hours: "00:00 - 24:00"
+          allowed_start_hour: 0,
+          allowed_end_hour: 24
         })
       });
+      await syncFromBackend();
     } catch (err) {}
   }
 
@@ -843,7 +997,8 @@ function toggleStreaming() {
 function startSimulationStream() {
   clearInterval(state.streamTimer);
   state.streamTimer = setInterval(() => {
-    if (!state.isStreaming || state.globalKillActive) return;
+    // When live backend is connected, syncFromBackend() drives all updates; skip fake client simulation
+    if (state.isBackendConnected || !state.isStreaming || state.globalKillActive) return;
 
     const keys = Object.keys(state.agents);
     const key = keys[Math.floor(Math.random() * keys.length)];
@@ -882,19 +1037,107 @@ function startSimulationStream() {
     if (state.activePage === "audit-ledger") renderAuditChainExplorer();
 
     const ccActions = document.getElementById("cc-stat-actions");
-    if (ccActions) ccActions.innerText = state.actions.length + 242;
+    if (ccActions) ccActions.innerText = state.actions.length;
   }, 10000);
 }
 
 // ============================================================================
-// GATEWAY CONNECTION & HELPERS
+// GATEWAY CONNECTION & LIVE BACKEND SYNCHRONIZATION
 // ============================================================================
+async function syncFromBackend() {
+  if (!state.isBackendConnected) return;
+  try {
+    const [agentsRes, auditRes, killRes] = await Promise.all([
+      fetch(`${API_BASE}/agents/`),
+      fetch(`${API_BASE}/audit/audit-log`),
+      fetch(`${API_BASE}/kill-switch/status`)
+    ]);
+
+    if (agentsRes.ok) {
+      const backendAgents = await agentsRes.json();
+      const nextAgents = {};
+      backendAgents.forEach(a => {
+        const existing = state.agents[a.agent_id] || {};
+        nextAgents[a.agent_id] = {
+          id: a.agent_id,
+          name: a.agent_name,
+          role: existing.role || `${a.agent_type} agent`,
+          type: a.agent_type === "government" ? "rewards" : (a.agent_id.includes("servicing") ? "servicing" : "travel"),
+          status: a.status,
+          singleLimit: Number(a.single_tx_limit),
+          dailyCap: Number(a.daily_spend_cap),
+          currentSpend: Number(a.current_daily_spend || 0),
+          actionsCount: 0,
+          blockedCount: 0,
+          anomaliesCount: 0,
+          allowedActions: a.allowed_actions || [],
+          operatingHours: `${String(a.allowed_start_hour ?? 0).padStart(2, "0")}:00 - ${String(a.allowed_end_hour ?? 24).padStart(2, "0")}:00`
+        };
+      });
+      state.agents = nextAgents;
+    }
+
+    if (auditRes.ok) {
+      const auditData = await auditRes.json();
+      const ledger = Array.isArray(auditData.ledger) ? auditData.ledger : [];
+      state.actions = [...ledger].reverse().map(blk => {
+        const ag = state.agents[blk.agent_id];
+        if (ag) {
+          ag.actionsCount++;
+          if (blk.verdict === "BLOCK") ag.blockedCount++;
+          if (blk.verdict === "HITL_REQUIRED" || Number(blk.ml_anomaly_score) > 0.7) ag.anomaliesCount++;
+        }
+        return {
+          id: blk.request_id,
+          timestamp: blk.timestamp ? new Date(blk.timestamp).toLocaleTimeString() : "",
+          agentId: blk.agent_id,
+          agentName: ag ? ag.name : blk.agent_id,
+          actionType: blk.action_type,
+          actionDesc: String(blk.action_type || "").replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase()),
+          amount: Number(blk.amount || 0),
+          verdict: blk.verdict,
+          riskScore: Number(blk.ml_anomaly_score || 0),
+          reason: blk.reason || "",
+          llmExplanation: blk.reason || "",
+          auditHash: blk.hash || "",
+          prevHash: blk.previous_hash || ""
+        };
+      });
+    }
+
+    if (killRes.ok) {
+      const kData = await killRes.json();
+      state.globalKillActive = Boolean(kData.global_emergency_stop);
+      const statusText = document.getElementById("global-kill-status-text");
+      if (statusText) {
+        statusText.innerText = state.globalKillActive
+          ? "FLEET EMERGENCY HALTED (CIRCUIT BROKEN)"
+          : "CIRCUIT ARMED • NORMAL OPERATIONS";
+        statusText.style.color = state.globalKillActive ? "#f43f5e" : "var(--accent-primary)";
+      }
+    }
+
+    const ccActions = document.getElementById("cc-stat-actions");
+    if (ccActions) ccActions.innerText = state.actions.length;
+
+    renderAgentFleetPage();
+    renderLiveActionsTable();
+    renderPoliciesPage();
+    renderSpendBudgetsPage();
+    renderKillSwitchPage();
+    renderAuditChainExplorer();
+  } catch (e) {}
+}
+
 async function checkGatewayStatus() {
   try {
     const res = await fetch("http://localhost:8000/health");
     if (res.ok) {
       state.isBackendConnected = true;
       showToast("Connected to SentinelAI FastAPI Gateway Engine", "success");
+      await syncFromBackend();
+      clearInterval(state.syncTimer);
+      state.syncTimer = setInterval(syncFromBackend, 3000);
     }
   } catch (e) {
     state.isBackendConnected = false;

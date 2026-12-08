@@ -40,3 +40,16 @@ def export_compliance_csv():
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=sentinelai_compliance_report.csv"}
     )
+
+
+@router.post("/checkpoint")
+def create_audit_checkpoint():
+    """Create a cryptographic integrity checkpoint over the current SHA-256 ledger."""
+    return audit_service.create_checkpoint()
+
+
+@router.get("/checkpoints")
+def list_audit_checkpoints():
+    """List all recorded audit integrity checkpoints."""
+    cps = audit_service.get_checkpoints()
+    return {"count": len(cps), "checkpoints": cps}

@@ -42,8 +42,8 @@ class AnomalyDetectorService:
         # Normalize score to [0.0, 1.0] range
         anomaly_score = float(np.clip(0.5 - raw_score, 0.0, 1.0))
 
-        # Contextual anomaly heuristics (off-hours execution or extreme limit ratio)
-        if ratio > 0.85 or hour < 6 or hour > 23:
+        # Contextual anomaly heuristics (off-hours execution, extreme limit ratio, or velocity burst)
+        if ratio > 0.85 or hour < 6 or hour > 23 or velocity >= 6:
             anomaly_score = max(anomaly_score, 0.78)
 
         is_anomaly = anomaly_score > 0.70

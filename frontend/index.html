@@ -565,6 +565,19 @@
             <img src="assets/fleet_network.jpg" class="tab-visual-banner-img" alt="Fleet Network Topology">
           </div>
 
+          <div class="glass-panel" id="fleet-bulk-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <input type="checkbox" id="fleet-select-all" onchange="toggleSelectAllFleet(this.checked)" style="width: 16px; height: 16px; cursor: pointer;">
+              <label for="fleet-select-all" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); cursor: pointer;">Select All Agents</label>
+              <span id="fleet-selected-count" style="font-size: 0.75rem; color: var(--text-muted);">(0 selected)</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('ACTIVE')">Resume Selected</button>
+              <button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('PAUSED')">Pause Selected</button>
+              <button class="btn-danger" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('TERMINATED')">Terminate Selected</button>
+            </div>
+          </div>
+
           <div class="stats-grid-3" id="fleet-cards-container">
             <!-- Dynamically populated Agent Fleet Cards -->
           </div>
@@ -1438,9 +1451,12 @@
               <span>HALT FLEET</span>
             </button>
 
-            <div style="font-size: 0.75rem; color: var(--text-muted);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">
               Status: <span id="global-kill-status-text" style="color: var(--accent-primary); font-weight: 700;">CIRCUIT ARMED &bull; NORMAL OPERATIONS</span>
             </div>
+            <button class="btn-secondary" id="btn-reset-kill-switch" onclick="resetMasterKillSwitch()" style="margin: 0 auto; font-size: 0.78rem; padding: 8px 16px;">
+              Reset Circuit Breaker &amp; Resume Fleet
+            </button>
           </div>
 
           <div class="glass-panel" style="margin-top: 24px;">
@@ -1950,9 +1966,15 @@
 
       </div>
 
-      <div class="modal-footer">
-        <button class="btn-secondary" onclick="closeModal('modal-explainer')">Close</button>
-        <button class="btn-primary" onclick="closeModal('modal-explainer'); switchPage('audit-ledger')">View in Ledger &rarr;</button>
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div id="modal-hitl-actions" style="display: none; gap: 8px;">
+          <button class="btn-primary" id="btn-hitl-approve" onclick="decideCurrentHitl('APPROVE')" style="font-size: 0.78rem; padding: 8px 14px;">Approve (HITL)</button>
+          <button class="btn-danger" id="btn-hitl-reject" onclick="decideCurrentHitl('REJECT')" style="font-size: 0.78rem; padding: 8px 14px;">Reject &amp; Refund Cap</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="btn-secondary" onclick="closeModal('modal-explainer')">Close</button>
+          <button class="btn-primary" onclick="closeModal('modal-explainer'); switchPage('audit-ledger')">View in Ledger &rarr;</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1989,8 +2011,16 @@
 
         <form id="sim-request-form" onsubmit="handleSimulatorSubmit(event)" style="display: flex; flex-direction: column; gap: 14px; margin-top: 6px;">
           <div>
-            <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Agent Identifier</label>
-            <select id="sim-input-agent" class="search-box" style="margin-top: 4px; padding: 9px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Target Agents (Multi-Agent Selection)</label>
+              <label style="font-size: 0.7rem; color: var(--accent-primary); font-weight: 700; cursor: pointer;">
+                <input type="checkbox" id="sim-select-all" onchange="toggleAllSimAgents(this.checked)"> Select All
+              </label>
+            </div>
+            <div id="sim-agent-checkboxes" style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); max-height: 130px; overflow-y: auto;">
+              <!-- Dynamically populated checkboxes -->
+            </div>
+            <select id="sim-input-agent" class="search-box" style="display: none;">
               <option value="travel-agent-01">Travel Agent (travel-agent-01)</option>
               <option value="servicing-agent-01">Servicing Agent (servicing-agent-01)</option>
               <option value="subsidy-agent-01">Rewards Agent (subsidy-agent-01)</option>

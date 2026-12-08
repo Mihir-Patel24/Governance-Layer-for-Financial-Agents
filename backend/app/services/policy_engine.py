@@ -2,9 +2,12 @@ import os
 import time
 from datetime import datetime
 from typing import Tuple, Dict, Optional, List
+from sqlalchemy import text
 from app.schemas.action import ActionRequest
 from app.schemas.agent import AgentPolicyConfig
 from app.core.enums import AgentStatusEnum
+from app.core.database import Base, SessionLocal, engine
+from app.models.agent import AgentModel
 
 # Try loading environment variables from .env file
 try:
@@ -22,9 +25,92 @@ class DynamicPolicyEngine:
     Evaluates ActionRequests against dynamic AgentPolicyConfigs without hardcoded rules.
     """
     def __init__(self):
-        # Dynamic policy registry (In-memory + hooked into PostgreSQL via Person 2)
+        # Dynamic policy registry (In-memory cache + PostgreSQL/SQLite persistence)
         self.agents: Dict[str, AgentPolicyConfig] = {}
+        self._ensure_tables()
+        self._load_persisted_agents()
         self._initialize_default_agents()
+
+    def _ensure_tables(self):
+        try:
+            Base.metadata.create_all(bind=engine)
+            # Lightweight schema migration for older SQLite/Postgres agents tables
+            with engine.begin() as conn:
+                for col_sql in (
+                    "ALTER TABLE agents ADD COLUMN allowed_start_hour FLOAT DEFAULT 0.0",
+                    "ALTER TABLE agents ADD COLUMN allowed_end_hour FLOAT DEFAULT 24.0",
+                ):
+                    try:
+                        conn.execute(text(col_sql))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    def _load_persisted_agents(self):
+        """Load persisted agent configs & PAUSE/TERMINATE states from database on startup."""
+        try:
+            db = SessionLocal()
+            try:
+                rows = db.query(AgentModel).all()
+                for row in rows:
+                    try:
+                        status_enum = AgentStatusEnum(row.status)
+                    except ValueError:
+                        status_enum = AgentStatusEnum.ACTIVE
+                    self.agents[row.agent_id] = AgentPolicyConfig(
+                        agent_id=row.agent_id,
+                        agent_name=row.agent_name,
+                        agent_type=row.agent_type,
+                        status=status_enum,
+                        single_tx_limit=float(row.single_tx_limit),
+                        daily_spend_cap=float(row.daily_spend_cap),
+                        monthly_spend_cap=float(row.monthly_spend_cap),
+                        allowed_actions=row.allowed_actions,
+                        allowed_start_hour=int(row.allowed_start_hour),
+                        allowed_end_hour=int(row.allowed_end_hour),
+                    )
+            finally:
+                db.close()
+        except Exception:
+            pass
+
+    def _persist_agent(self, config: AgentPolicyConfig):
+        """Upsert agent configuration & status to database."""
+        try:
+            db = SessionLocal()
+            try:
+                existing = db.query(AgentModel).filter(AgentModel.agent_id == config.agent_id).first()
+                if existing:
+                    existing.agent_name = config.agent_name
+                    existing.agent_type = config.agent_type
+                    existing.status = config.status.value
+                    existing.single_tx_limit = config.single_tx_limit
+                    existing.daily_spend_cap = config.daily_spend_cap
+                    existing.monthly_spend_cap = config.monthly_spend_cap
+                    existing.allowed_actions = config.allowed_actions
+                    existing.allowed_start_hour = float(config.allowed_start_hour)
+                    existing.allowed_end_hour = float(config.allowed_end_hour)
+                else:
+                    row = AgentModel(
+                        agent_id=config.agent_id,
+                        agent_name=config.agent_name,
+                        agent_type=config.agent_type,
+                        status=config.status.value,
+                        single_tx_limit=config.single_tx_limit,
+                        daily_spend_cap=config.daily_spend_cap,
+                        monthly_spend_cap=config.monthly_spend_cap,
+                        allowed_actions_json="[]",
+                        allowed_start_hour=float(config.allowed_start_hour),
+                        allowed_end_hour=float(config.allowed_end_hour),
+                    )
+                    row.allowed_actions = config.allowed_actions
+                    db.add(row)
+                db.commit()
+            finally:
+                db.close()
+        except Exception:
+            pass
 
     def _initialize_default_agents(self):
         """Seed initial multi-domain agent configurations dynamically"""
@@ -67,11 +153,32 @@ class DynamicPolicyEngine:
             )
         ]
         for cfg in defaults:
-            self.agents[cfg.agent_id] = cfg
+            if cfg.agent_id not in self.agents:
+                self.agents[cfg.agent_id] = cfg
+                self._persist_agent(cfg)
 
     def register_agent(self, config: AgentPolicyConfig):
-        """Dynamically add or update an agent policy config at runtime"""
+        """Dynamically add or update an agent policy config at runtime and persist to DB."""
         self.agents[config.agent_id] = config
+        self._persist_agent(config)
+
+    def update_agent_status(self, agent_id: str, new_status: AgentStatusEnum) -> Optional[AgentPolicyConfig]:
+        """Persistently update an agent's status (ACTIVE / PAUSED / TERMINATED)."""
+        agent = self.get_agent(agent_id)
+        if not agent:
+            return None
+        agent.status = new_status
+        self._persist_agent(agent)
+        return agent
+
+    def bulk_update_status(self, agent_ids: List[str], new_status: AgentStatusEnum) -> List[AgentPolicyConfig]:
+        """Update status for multiple agents at once."""
+        updated = []
+        for aid in agent_ids:
+            res = self.update_agent_status(aid, new_status)
+            if res:
+                updated.append(res)
+        return updated
 
     def get_agent(self, agent_id: str) -> Optional[AgentPolicyConfig]:
         return self.agents.get(agent_id)
