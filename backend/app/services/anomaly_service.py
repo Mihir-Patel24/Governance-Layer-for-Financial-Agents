@@ -1,16 +1,29 @@
+import os
+import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest
-from typing import Tuple, Dict, Any, Optional
+from typing import Tuple
+
+MODEL_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "models", "isolation_forest.pkl")
+)
+
 
 class AnomalyDetectorService:
     """
     Person 3 Deliverable:
     Unsupervised ML Anomaly Detector using Isolation Forest.
-    Evaluates real-time agent telemetry for out-of-distribution risks.
+    Loads pre-trained offline model (`app/models/isolation_forest.pkl`) if available,
+    otherwise falls back to in-memory baseline training.
     """
     def __init__(self):
-        self.model = IsolationForest(n_estimators=100, contamination=0.05, random_state=42)
-        self._train_baseline()
+        if os.path.exists(MODEL_PATH):
+            self.model = joblib.load(MODEL_PATH)
+            self.model_source = "pretrained_pkl"
+        else:
+            self.model = IsolationForest(n_estimators=100, contamination=0.05, random_state=42)
+            self._train_baseline()
+            self.model_source = "in_memory_baseline"
 
     def _train_baseline(self):
         """Train Isolation Forest model on baseline telemetry data"""
