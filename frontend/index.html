@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelAI — Governance Layer for Financial Agents</title>
+  <meta name="description" content="Minimalist, real-time runtime governance layer, spend caps, ML anomaly detection, and cryptographic audit ledger for autonomous financial agents.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23059669'><path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v4.7c0 4.67-3.13 9.04-7 10.18-3.87-1.14-7-5.51-7-10.18V6.3l7-3.12z'/></svg>">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- ====================================================================
+         LEFT SIDEBAR (MINIMALIST LIGHT DESIGN)
+         ==================================================================== -->
+    <aside class="sidebar">
+      
+      <!-- Logo -->
+      <div class="sidebar-logo" onclick="switchPage('command-center')">
+        <div class="logo-shield-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>SentinelAI</h1>
+          <span>Governance for Financial Agents</span>
+        </div>
+      </div>
+
+      <!-- Nav Items -->
+      <nav class="sidebar-nav">
+        
+        <div class="nav-group">
+          <a class="nav-item active" id="nav-command-center" onclick="switchPage('command-center')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Command Center
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title">MONITOR</div>
+          
+          <a class="nav-item" id="nav-agent-fleet" onclick="switchPage('agent-fleet')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Agent Fleet
+          </a>
+
+          <a class="nav-item" id="nav-live-actions" onclick="switchPage('live-actions')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Live Actions
+          </a>
+
+          <a class="nav-item" id="nav-alerts-incidents" onclick="switchPage('alerts-incidents')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            Alerts &amp; Incidents
+            <span class="nav-badge-pill">3</span>
+          </a>
+
+          <a class="nav-item" id="nav-analytics" onclick="switchPage('analytics')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            Analytics
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title">GOVERNANCE</div>
+          
+          <a class="nav-item" id="nav-policies-rules" onclick="switchPage('policies-rules')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Policies &amp; Rules
+          </a>
+
+          <a class="nav-item" id="nav-spend-budgets" onclick="switchPage('spend-budgets')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+              <path d="M12 6v12"/>
+            </svg>
+            Spend &amp; Budgets
+          </a>
+
+          <a class="nav-item" id="nav-kill-switch" onclick="switchPage('kill-switch')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Kill Switch
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title">AUDIT &amp; COMPLIANCE</div>
+          
+          <a class="nav-item" id="nav-audit-ledger" onclick="switchPage('audit-ledger')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            Audit Ledger
+          </a>
+
+          <a class="nav-item" id="nav-reports" onclick="switchPage('reports')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Reports
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-section-title">ADMIN</div>
+          
+          <a class="nav-item" id="nav-agent-management" onclick="switchPage('agent-management')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M19 8v6"/>
+              <path d="M22 11h-6"/>
+            </svg>
+            Agent Management
+          </a>
+
+          <a class="nav-item" id="nav-system-settings" onclick="switchPage('system-settings')">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            System Settings
+          </a>
+        </div>
+      </nav>
+
+      <!-- Sidebar Status Footer -->
+      <div class="sidebar-footer">
+        <div class="sidebar-live-pill">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="live-pulse-dot"></span>
+            <span style="font-weight: 700;">FAIL-CLOSED ACTIVE</span>
+          </div>
+          <span style="font-family: monospace; font-weight: 600;">&lt;15ms</span>
+        </div>
+      </div>
+
+    </aside>
+
+
+    <!-- ====================================================================
+         MAIN VIEWPORT
+         ==================================================================== -->
+    <main class="main-wrapper">
+      
+      <!-- Top Navigation Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" class="search-input" id="global-search" placeholder="Search agents, policies, transactions, SHA-256 hashes..." onkeyup="handleGlobalSearch(this.value)">
+            <span class="search-shortcut">Ctrl K</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn-header-action" onclick="openTestSimulatorModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>Simulate Action</span>
+          </button>
+
+          <button class="btn-icon" onclick="switchPage('alerts-incidents')" title="Security Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="nav-badge-pill" style="position: absolute; top: -2px; right: -2px; font-size: 0.55rem; padding: 1px 5px;">3</span>
+          </button>
+
+          <div class="avatar-badge" onclick="switchPage('system-settings')">
+            <div class="avatar-circle">SN</div>
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary);">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Viewport Body -->
+      <div class="page-viewport">
+        
+        <!-- ================================================================
+             PAGE 1: COMMAND CENTER (EXECUTIVE OVERVIEW)
+             ================================================================ -->
+        <section class="page-view active-page" id="view-command-center">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Command Center</h2>
+              <p>Autonomous AI Agent Fleet Risk &amp; Governance Matrix</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-secondary" onclick="exportComplianceCSV()">Download Audit CSV</button>
+              <button class="btn-gold" onclick="openTestSimulatorModal()">+ Test Action Request</button>
+            </div>
+          </div>
+
+          <!-- Modern Fintech Hero Card (Minimalist & Impactful) -->
+          <div class="hero-fintech-card">
+            <div class="hero-fintech-content">
+              <div class="hero-eyebrow">
+                <span class="live-pulse-dot"></span>
+                <span>Autonomous Agent Fleet Governance</span>
+              </div>
+              <h1 class="hero-title">
+                Reimagine agent autonomy.<br>Simple, absolute control.
+              </h1>
+              <p class="hero-subtitle">
+                Deterministic spend limits, sub-15ms OPA policy checks, and tamper-evident SHA-256 ledgers across your entire fleet without throttling execution velocity.
+              </p>
+              
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <button class="btn-primary" style="padding: 10px 22px; font-size: 0.88rem;" onclick="openTestSimulatorModal()">
+                  + Test Action Request
+                </button>
+                <button class="btn-secondary" style="padding: 10px 20px; font-size: 0.88rem;" onclick="exportComplianceCSV()">
+                  Download Audit CSV
+                </button>
+              </div>
+
+              <div class="hero-stat-row">
+                <div class="hero-stat-item">
+                  <div class="hero-stat-number">500+</div>
+                  <div class="hero-stat-label">Policies Enforced</div>
+                </div>
+                <div class="hero-stat-item">
+                  <div class="hero-stat-number">&euro;14M</div>
+                  <div class="hero-stat-label">Protected Volume</div>
+                </div>
+                <div class="hero-stat-item">
+                  <div class="hero-stat-number">&lt;15ms</div>
+                  <div class="hero-stat-label">Gate Latency</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-mockup-wrapper">
+              <div class="hero-mockup-frame">
+                <img src="assets/dashboard_mockup.jpg" alt="Autonomous Financial Agent Fleet Console">
+              </div>
+              <div class="hero-mockup-overlay-badge">
+                <span class="badge badge-active">100% SHA-256 VALID</span>
+                <span style="font-size: 0.76rem; font-weight: 700; color: #000000;">Sentinel AI Guardrail</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Stats Cards -->
+          <div class="stats-grid-4">
+            
+            <div class="stat-card" onclick="switchPage('agent-fleet')">
+              <div class="stat-header">
+                <span class="stat-title">Registered Fleet</span>
+                <div class="stat-icon green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+              </div>
+              <div class="stat-value">3 Agents</div>
+              <div class="stat-footer">
+                <span class="badge badge-active">&bull; 2 Active</span>
+                <span style="color: var(--status-hitl); font-weight: 600;">1 Paused</span>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="switchPage('live-actions')">
+              <div class="stat-header">
+                <span class="stat-title">Actions Evaluated</span>
+                <div class="stat-icon green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="cc-stat-actions">248</div>
+              <div class="stat-footer">
+                <span style="color: var(--accent-primary); font-weight: 600;">&uarr; 12% today</span>
+                <span>Real-time</span>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="switchPage('alerts-incidents')">
+              <div class="stat-header">
+                <span class="stat-title">Violations Intercepted</span>
+                <div class="stat-icon red">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="cc-stat-blocked">14</div>
+              <div class="stat-footer">
+                <span style="color: var(--status-blocked); font-weight: 600;">100% Blocked</span>
+                <span>Zero Drift</span>
+              </div>
+            </div>
+
+            <div class="stat-card" onclick="switchPage('spend-budgets')">
+              <div class="stat-header">
+                <span class="stat-title">Total Spend Monitored</span>
+                <div class="stat-icon green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="cc-stat-spend">&euro;42,580</div>
+              <div class="stat-footer">
+                <span>Cap: &euro;1,00,000</span>
+                <span style="color: var(--accent-primary); font-weight: 600;">42.5% Utilized</span>
+              </div>
+            </div>
+
+          </div>
+          
+          <!-- 3 Feature Highlight Cards (Bold Black Highlights & Crisp Metrics) -->
+          <div class="feature-highlight-grid">
+            <div class="feature-card">
+              <div class="feature-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <h3 class="feature-card-title">Sub-15ms inline interception</h3>
+              <p class="feature-card-desc">
+                Inline fail-closed gateway intercepts every agent payload before downstream bank APIs or payment rails can execute.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <h3 class="feature-card-title">Deterministic spend caps</h3>
+              <p class="feature-card-desc">
+                Continuous velocity monitoring prevents cascading financial losses with per-transaction and rolling daily limits.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <h3 class="feature-card-title">Cryptographic audit trail</h3>
+              <p class="feature-card-desc">
+                Tamper-evident SHA-256 hash chaining ensures mathematically verifiable proof of compliance for ECB and SEC audits.
+              </p>
+            </div>
+          </div>
+
+          <!-- Operator Trust & Regulatory Oversight Banner -->
+          <div class="operator-trust-banner">
+            <img src="assets/operator_portrait.jpg" alt="Certified Lead Operator" class="operator-portrait-img">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span class="badge badge-active">CERTIFIED OPERATOR</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Sarah Chen &bull; Risk &amp; Governance</span>
+              </div>
+              <h3 style="font-size: 1.25rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Enterprise-grade regulatory oversight
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 620px;">
+                Every autonomous transaction is continuously verified through multi-tier policies, Isolation Forest anomaly heuristics, and human-in-the-loop escalation paths.
+              </p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--border-light); padding-left: 24px;">
+              <div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #000000;">0</div>
+                <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Unaudited Actions</div>
+              </div>
+              <div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #000000;">100%</div>
+                <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Fail-Closed Safety</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Row: Agent Health & Recent Interceptions -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            
+            <div class="glass-panel">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">Agent Fleet Health</h4>
+                <a onclick="switchPage('agent-fleet')" style="font-size: 0.78rem; color: var(--accent-primary); font-weight: 600; cursor: pointer;">Manage Fleet &rarr;</a>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <div style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: #000000;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3.5c-.5-.5-2.5 0-4 1.5L13.5 8.5 5.3 6.7c-.6-.1-1.2.1-1.5.6l-.6.9c-.3.5-.2 1.1.3 1.5L8 13.5l-3 3-2.5-.5c-.4-.1-.8.1-1 .4l-.3.4c-.2.4-.1.8.2 1.1l3.2 3.2c.3.3.7.4 1.1.2l.4-.3c.3-.2.5-.6.4-1l-.5-2.5 3-3 3.8 4.5c.4.5 1 .6 1.5.3l.9-.6c.5-.3.7-.9.6-1.5z"/></svg>
+                      </div>
+                      <div>
+                        <strong style="color: var(--text-primary); font-size: 0.88rem;">Travel Agent</strong>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 6px;">flight &amp; hotel</span>
+                      </div>
+                    </div>
+                    <span class="badge badge-active">Active</span>
+                  </div>
+                  <div class="meter-container">
+                    <div class="meter-fill" style="width: 83%;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted);">
+                    <span>Spend: &euro;12,450 / &euro;15,000</span>
+                    <span style="font-weight: 600; color: #000000;">83% Cap</span>
+                  </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <div style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: #000000;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                      </div>
+                      <div>
+                        <strong style="color: var(--text-primary); font-size: 0.88rem;">Servicing Agent</strong>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 6px;">fee reversal &amp; credit</span>
+                      </div>
+                    </div>
+                    <span class="badge badge-active">Active</span>
+                  </div>
+                  <div class="meter-container">
+                    <div class="meter-fill" style="width: 73%;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted);">
+                    <span>Spend: &euro;18,230 / &euro;25,000</span>
+                    <span style="font-weight: 600; color: #000000;">73% Cap</span>
+                  </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <div style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: #000000;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 1 0-5C13 2 12 7 12 7z"/></svg>
+                      </div>
+                      <div>
+                        <strong style="color: var(--text-primary); font-size: 0.88rem;">Rewards Agent</strong>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 6px;">subsidies &amp; payouts</span>
+                      </div>
+                    </div>
+                    <span class="badge badge-active">Active</span>
+                  </div>
+                  <div class="meter-container">
+                    <div class="meter-fill" style="width: 59%;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted);">
+                    <span>Spend: &euro;11,900 / &euro;20,000</span>
+                    <span style="font-weight: 600; color: #000000;">59% Cap</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interceptions Feed -->
+            <div class="glass-panel">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">Critical Interceptions</h4>
+                <a onclick="switchPage('live-actions')" style="font-size: 0.78rem; color: var(--accent-primary); font-weight: 600; cursor: pointer;">View Live Stream &rarr;</a>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 12px; cursor: pointer;" onclick="openExplainerModal('req-f9104a')">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <strong style="font-size: 0.82rem; color: var(--status-blocked);">Flight Booking Blocked (&euro;20,000)</strong>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">11:42:15</span>
+                  </div>
+                  <p style="font-size: 0.74rem; color: var(--text-secondary);">Travel Agent exceeded &euro;15,000 single transaction cap. Blocked by Policy Engine.</p>
+                </div>
+
+                <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 12px; cursor: pointer;" onclick="openExplainerModal('req-d7302c')">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <strong style="font-size: 0.82rem; color: var(--status-hitl);">ML Anomaly Flagged (Risk Score 0.78)</strong>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">11:40:27</span>
+                  </div>
+                  <p style="font-size: 0.74rem; color: var(--text-secondary);">Isolation Forest detected burst of rapid disbursement requests. Routed to HITL.</p>
+                </div>
+
+                <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 12px; cursor: pointer;" onclick="openExplainerModal('req-b5504e')">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <strong style="font-size: 0.82rem; color: var(--status-blocked);">Off-Hours Policy Violation</strong>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">11:38:11</span>
+                  </div>
+                  <p style="font-size: 0.74rem; color: var(--text-secondary);">Servicing Agent attempted fee reversal outside allowed window (08:00 - 20:00).</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 2: AGENT FLEET
+             ================================================================ -->
+        <section class="page-view" id="view-agent-fleet">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Agent Fleet</h2>
+              <p>Autonomous financial agents currently registered, scoped, and regulated by SentinelAI.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="switchPage('agent-management')">+ Register New Agent</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">FLEET REGISTRY</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Decentralized AI Governance</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Autonomous Fleet Operations &amp; Spend Quotas
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Live multi-agent topology enforcing independent hourly velocity ceilings, daily wallet caps, and strict Rego action whitelists.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">3/3</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Nodes Active</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&euro;70,000</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Daily Fleet Cap</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Policy Conformance</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/fleet_network.jpg" class="tab-visual-banner-img" alt="Fleet Network Topology">
+          </div>
+
+          <div class="glass-panel" id="fleet-bulk-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <input type="checkbox" id="fleet-select-all" onchange="toggleSelectAllFleet(this.checked)" style="width: 16px; height: 16px; cursor: pointer;">
+              <label for="fleet-select-all" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); cursor: pointer;">Select All Agents</label>
+              <span id="fleet-selected-count" style="font-size: 0.75rem; color: var(--text-muted);">(0 selected)</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('ACTIVE')">Resume Selected</button>
+              <button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('PAUSED')">Pause Selected</button>
+              <button class="btn-danger" style="font-size: 0.75rem; padding: 6px 12px;" onclick="bulkUpdateAgentStatus('TERMINATED')">Terminate Selected</button>
+            </div>
+          </div>
+
+          <div class="stats-grid-3" id="fleet-cards-container">
+            <!-- Dynamically populated Agent Fleet Cards -->
+          </div>
+
+          <div class="glass-panel">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Fleet Policy &amp; Scope Overview</h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Agent ID</th>
+                    <th>Role &amp; Domain</th>
+                    <th>Single Tx Limit</th>
+                    <th>Daily Spend Cap</th>
+                    <th>Whitelisted Capabilities</th>
+                    <th>Operating Hours</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="fleet-table-body">
+                  <!-- Dynamically populated table -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 3: LIVE ACTIONS (STREAMING TRANSACTION FEED)
+             ================================================================ -->
+        <section class="page-view" id="view-live-actions">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Live Action Stream</h2>
+              <p>Real-time intercept stream of agent action requests evaluated through the Policy Gateway.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-secondary" id="stream-toggle-button" onclick="toggleStreaming()">
+                <span class="live-pulse-dot" style="display: inline-block;"></span> Live Stream: ACTIVE
+              </button>
+              <button class="btn-gold" onclick="openTestSimulatorModal()">+ Inject Test Request</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">LIVE RUNTIME STREAM</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Sub-15ms Wire Interception</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Sub-15ms Transaction Intercept Telemetry
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Deterministic policy evaluation pipeline streaming live autonomous agent transactions through OPA Rego rules and Isolation Forest anomaly engines.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">142 req/s</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Throughput</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&lt;12ms</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Interception Lag</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Fail-Closed SLA</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/live_telemetry.jpg" class="tab-visual-banner-img" alt="Live Telemetry Interception">
+          </div>
+
+          <!-- Filter Ribbon -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-secondary" style="font-size: 0.74rem; padding: 6px 14px; background: #f1f5f9;" onclick="filterActionTable('ALL')">All Actions</button>
+              <button class="btn-secondary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="filterActionTable('ALLOW')">Approved</button>
+              <button class="btn-secondary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="filterActionTable('BLOCK')">Blocked</button>
+              <button class="btn-secondary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="filterActionTable('HITL_REQUIRED')">HITL Required</button>
+            </div>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Click any row to inspect Groq Llama-3 reasoning &amp; SHA-256 block hash.</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Request ID</th>
+                  <th>Agent</th>
+                  <th>Action Type</th>
+                  <th>Amount</th>
+                  <th>Verdict</th>
+                  <th>ML Anomaly Score</th>
+                  <th>Policy Reason</th>
+                </tr>
+              </thead>
+              <tbody id="live-action-table-body">
+                <!-- Dynamically populated live rows -->
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 4: ALERTS & INCIDENTS (TRIAGE CONSOLE)
+             ================================================================ -->
+        <section class="page-view" id="view-alerts-incidents">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Alerts &amp; Incidents</h2>
+              <p>Security alerts, out-of-distribution drift notifications, and Human-in-the-Loop review queue.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-secondary" onclick="showToast('Alert logs acknowledged.', 'info')">Acknowledge All</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-hitl">ACTIVE DEFENSE MATRIX</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Real-Time Threat Triage &amp; HITL</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Anomaly Triage &amp; Human-in-the-Loop Console
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Autonomous risk scoring and deterministic fail-closed halts. Every policy violation and Isolation Forest outlier is routed with Groq Llama-3 explainability.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">3 Triaged</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Active Alerts</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">0 Drift</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Model Stability</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">SLA Resolution</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/risk_shield.jpg" class="tab-visual-banner-img" alt="Threat Triage Risk Shield">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+            
+            <div class="glass-panel">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Active Incident Queue (3 Priority Alerts)</h3>
+              
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                
+                <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 18px;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div>
+                      <span class="badge badge-blocked">CRITICAL VIOLATION</span>
+                      <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Excessive Flight Booking Cap Breach</h4>
+                    </div>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">11:42:15 AM</span>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    Travel Agent attempted ₹20,000 corporate flight booking (DEL &rarr; BOM). Agent single transaction ceiling is strictly ₹15,000.
+                  </p>
+                  <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="openExplainerModal('req-f9104a')">Inspect AI Explanation</button>
+                    <button class="btn-danger" style="font-size: 0.74rem; padding: 6px 14px;" onclick="haltAgent('travel-agent-01')">Pause Travel Agent</button>
+                  </div>
+                </div>
+
+                <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 18px;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div>
+                      <span class="badge badge-hitl">ANOMALY DETECTED</span>
+                      <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Disbursement Velocity Spike (Score: 0.78)</h4>
+                    </div>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">11:40:27 AM</span>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    Isolation Forest detected out-of-distribution pattern for Rewards Agent: sudden repeated payouts to unfamiliar account ranges.
+                  </p>
+                  <div style="display: flex; gap: 10px;">
+                    <button class="btn-gold" style="font-size: 0.74rem; padding: 6px 14px;" onclick="openExplainerModal('req-d7302c')">Review Telemetry</button>
+                    <button class="btn-secondary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="showToast('Approved via HITL override.', 'success')">Approve Override</button>
+                  </div>
+                </div>
+
+                <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-md); padding: 18px;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div>
+                      <span class="badge badge-blocked">POLICY BREACH</span>
+                      <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Unauthorized Off-Hours Operation</h4>
+                    </div>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">11:38:11 AM</span>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                    Servicing Agent attempted fee reversal during restricted window. Configured operating hours: 08:00 - 20:00.
+                  </p>
+                  <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" style="font-size: 0.74rem; padding: 6px 14px;" onclick="openExplainerModal('req-b5504e')">View Audit Block</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Guardrail Info -->
+            <div class="glass-panel">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">ML Guardrail Settings</h3>
+              
+              <div style="display: flex; flex-direction: column; gap: 18px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px;">
+                    <span style="color: var(--text-muted);">Isolation Forest Threshold</span>
+                    <strong style="color: var(--accent-primary);">0.70</strong>
+                  </div>
+                  <div class="meter-container">
+                    <div class="meter-fill" style="width: 70%;"></div>
+                  </div>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">Scores &gt;0.70 automatically trigger Human-in-the-Loop review.</span>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px;">
+                    <span style="color: var(--text-muted);">Fail-Closed Timeout Ceiling</span>
+                    <strong style="color: var(--accent-primary);">20.0 ms</strong>
+                  </div>
+                  <div class="meter-container">
+                    <div class="meter-fill" style="width: 20%;"></div>
+                  </div>
+                  <span style="font-size: 0.7rem; color: var(--text-muted);">If policy evaluation exceeds 20ms, request is blocked fail-closed.</span>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                  <strong style="font-size: 0.82rem; color: var(--text-primary); display: block; margin-bottom: 4px;">Autonomous Security Guarantee</strong>
+                  <p style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4;">
+                    No financial transaction can commit without simultaneous cryptographic audit logging and dynamic spend reservation.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 5: ANALYTICS
+             ================================================================ -->
+        <section class="page-view" id="view-analytics">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Analytics &amp; Intelligence</h2>
+              <p>Risk telemetry, financial capital velocity, and anomaly distribution across agent fleets.</p>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">TELEMETRY ENGINE</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Real-Time Risk &amp; Volume Intelligence</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Autonomous Fleet Analytics &amp; Capital Velocity
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Sub-second decision telemetry, Isolation Forest anomaly distribution, and multi-agent capital flow monitoring.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&euro;2,84,500</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Capital Protected</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">94.4%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Pass Ratio</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&lt;15ms</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Gate Speed</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/risk_shield.jpg" class="tab-visual-banner-img" alt="Risk Analytics Shield">
+          </div>
+
+          <div class="stats-grid-4">
+            <div class="stat-card">
+              <span class="stat-title">Capital Protected</span>
+              <div class="stat-value">&euro;2,84,500</div>
+              <div class="stat-footer">Prevented drift</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Rejection Ratio</span>
+              <div class="stat-value">5.6%</div>
+              <div class="stat-footer">14 of 248 actions</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Audit Chain Integrity</span>
+              <div class="stat-value">100.0%</div>
+              <div class="stat-footer">Zero broken hashes</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Peak Throughput</span>
+              <div class="stat-value">142 req/s</div>
+              <div class="stat-footer">Under 18ms latency</div>
+            </div>
+          </div>
+
+          <!-- Main Dynamic SVG Area Line Chart -->
+          <div class="chart-card" style="margin-bottom: 24px;">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">24-Hour Capital Flow &amp; Intercept Velocity</h3>
+                <p class="chart-subtitle">Real-time financial request trajectory across all active agents</p>
+              </div>
+              <div class="chart-pills">
+                <button class="chart-pill active">24H</button>
+                <button class="chart-pill">7D</button>
+                <button class="chart-pill">30D</button>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 700 200" class="svg-chart" style="width: 100%; height: 200px;">
+              <defs>
+                <linearGradient id="mintFlowGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <line x1="50" y1="30" x2="680" y2="30" class="svg-grid-line" />
+              <line x1="50" y1="75" x2="680" y2="75" class="svg-grid-line" />
+              <line x1="50" y1="120" x2="680" y2="120" class="svg-grid-line" />
+              <line x1="50" y1="165" x2="680" y2="165" class="svg-grid-line" />
+              
+              <text x="40" y="34" class="svg-axis-label" text-anchor="end">&euro;50k</text>
+              <text x="40" y="79" class="svg-axis-label" text-anchor="end">&euro;35k</text>
+              <text x="40" y="124" class="svg-axis-label" text-anchor="end">&euro;20k</text>
+              <text x="40" y="169" class="svg-axis-label" text-anchor="end">&euro;5k</text>
+
+              <path d="M 60 165 C 130 160, 160 135, 220 120 C 280 105, 310 130, 370 85 C 430 40, 470 65, 530 50 C 590 35, 630 45, 670 42 L 670 165 L 60 165 Z" fill="url(#mintFlowGrad)" />
+              <path d="M 60 165 C 130 160, 160 135, 220 120 C 280 105, 310 130, 370 85 C 430 40, 470 65, 530 50 C 590 35, 630 45, 670 42" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+
+              <circle cx="60" cy="165" r="4.5" class="svg-data-point" />
+              <circle cx="220" cy="120" r="4.5" class="svg-data-point" />
+              <circle cx="370" cy="85" r="4.5" class="svg-data-point" />
+              <circle cx="530" cy="50" r="4.5" class="svg-data-point" />
+              <circle cx="670" cy="42" r="5" fill="#059669" stroke="#ffffff" stroke-width="2" />
+
+              <text x="60" y="188" class="svg-axis-label" text-anchor="middle">00:00</text>
+              <text x="180" y="188" class="svg-axis-label" text-anchor="middle">04:00</text>
+              <text x="300" y="188" class="svg-axis-label" text-anchor="middle">08:00</text>
+              <text x="420" y="188" class="svg-axis-label" text-anchor="middle">12:00</text>
+              <text x="540" y="188" class="svg-axis-label" text-anchor="middle">16:00</text>
+              <text x="670" y="188" class="svg-axis-label" text-anchor="middle">Now</text>
+            </svg>
+          </div>
+
+          <!-- Dual Lower Graphs: Donut Breakdown & ML Anomaly Bell Curve -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            
+            <!-- Donut Verdict Breakdown -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="chart-title">Decision Verdict Breakdown</h3>
+                  <p class="chart-subtitle">Aggregate fleet policy execution distribution</p>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center;">
+                <svg viewBox="0 0 200 200" width="160" height="160" style="margin: 0 auto; display: block;">
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#f1f5f9" stroke-width="20" />
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#059669" stroke-width="20" stroke-dasharray="426 452" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="18 452" stroke-dashoffset="-428" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#ef4444" stroke-width="20" stroke-dasharray="8 452" stroke-dashoffset="-448" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <text x="100" y="96" text-anchor="middle" font-size="20" font-weight="800" fill="#000000">94.2%</text>
+                  <text x="100" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8" text-transform="uppercase">Approved</text>
+                </svg>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                      <span style="font-weight: 600; color: #000000;">Allowed Immediately</span>
+                    </div>
+                    <strong style="color: #000000;">94.2% (234)</strong>
+                  </div>
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span>
+                      <span style="font-weight: 600; color: #000000;">HITL Review Paused</span>
+                    </div>
+                    <strong style="color: #000000;">4.1% (10)</strong>
+                  </div>
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
+                      <span style="font-weight: 600; color: #000000;">Policy Blocked</span>
+                    </div>
+                    <strong style="color: #000000;">1.7% (4)</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ML Anomaly Probability Density Curve -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="chart-title">Isolation Forest Anomaly Density</h3>
+                  <p class="chart-subtitle">Outlier probability distribution across transactions</p>
+                </div>
+                <span class="badge badge-active">Active Scikit-Learn</span>
+              </div>
+
+              <svg viewBox="0 0 320 180" class="svg-chart" style="width: 100%; height: 160px;">
+                <defs>
+                  <linearGradient id="anomalyGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#059669" stop-opacity="0.1" />
+                    <stop offset="68%" stop-color="#059669" stop-opacity="0.15" />
+                    <stop offset="70%" stop-color="#ef4444" stop-opacity="0.25" />
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0.4" />
+                  </linearGradient>
+                </defs>
+                <line x1="20" y1="140" x2="300" y2="140" class="svg-grid-line" />
+                <line x1="220" y1="20" x2="220" y2="140" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text x="222" y="32" font-size="10" font-weight="700" fill="#ef4444">0.70 Cutoff</text>
+                <path d="M 20 140 C 60 140, 100 30, 150 30 C 200 30, 230 120, 300 140 L 300 140 L 20 140 Z" fill="url(#anomalyGrad)" />
+                <path d="M 20 140 C 60 140, 100 30, 150 30 C 200 30, 230 120, 300 140" fill="none" stroke="#0f172a" stroke-width="2.5" />
+                <text x="80" y="158" class="svg-axis-label" text-anchor="middle">Normal Actions (94%)</text>
+                <text x="260" y="158" class="svg-axis-label" text-anchor="middle" fill="#ef4444">High Outlier (6%)</text>
+              </svg>
+            </div>
+
+          </div>
+
+          <!-- Fourth Graph: Real-time Gateway Interception Latency & P99 Telemetry -->
+          <div class="chart-card" style="margin-top: 20px;">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Gateway Interception Latency &amp; P99 Execution Velocity</h3>
+                <p class="chart-subtitle">Sub-15ms wire evaluation speed and deterministic fail-closed boundary adherence</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem;">
+                  <span style="width: 10px; height: 3px; background: #059669; border-radius: 2px;"></span>
+                  <span style="color: #000000; font-weight: 700;">P50 Median (6.2ms)</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem;">
+                  <span style="width: 10px; height: 3px; background: #0f172a; border-radius: 2px;"></span>
+                  <span style="color: #000000; font-weight: 700;">P99 Tail (13.8ms)</span>
+                </div>
+                <span class="badge badge-active">&lt;20ms Ceiling</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 700 160" class="svg-chart" style="width: 100%; height: 160px;">
+              <line x1="50" y1="25" x2="680" y2="25" stroke="#fca5a5" stroke-dasharray="3 3" stroke-width="1.2" />
+              <text x="675" y="20" font-size="9" font-weight="700" fill="#e11d48" text-anchor="end">Fail-Closed Timeout (20ms)</text>
+
+              <line x1="50" y1="55" x2="680" y2="55" class="svg-grid-line" />
+              <line x1="50" y1="90" x2="680" y2="90" class="svg-grid-line" />
+              <line x1="50" y1="125" x2="680" y2="125" class="svg-grid-line" />
+
+              <text x="40" y="29" class="svg-axis-label" text-anchor="end">20ms</text>
+              <text x="40" y="59" class="svg-axis-label" text-anchor="end">15ms</text>
+              <text x="40" y="94" class="svg-axis-label" text-anchor="end">10ms</text>
+              <text x="40" y="129" class="svg-axis-label" text-anchor="end">5ms</text>
+
+              <!-- P99 Line (Black/Slate) -->
+              <path d="M 60 70 C 130 65, 180 60, 240 68 C 300 75, 360 58, 420 62 C 480 66, 540 59, 600 64 C 640 66, 660 62, 670 60" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="4 2" />
+
+              <!-- P50 Line (Emerald Green) -->
+              <path d="M 60 115 C 130 118, 180 112, 240 114 C 300 110, 360 116, 420 112 C 480 115, 540 112, 600 114 C 640 111, 660 115, 670 113" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+
+              <circle cx="670" cy="60" r="4" fill="#0f172a" />
+              <circle cx="670" cy="113" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="1.5" />
+
+              <text x="60" y="145" class="svg-axis-label" text-anchor="middle">00:00</text>
+              <text x="180" y="145" class="svg-axis-label" text-anchor="middle">04:00</text>
+              <text x="300" y="145" class="svg-axis-label" text-anchor="middle">08:00</text>
+              <text x="420" y="145" class="svg-axis-label" text-anchor="middle">12:00</text>
+              <text x="540" y="145" class="svg-axis-label" text-anchor="middle">16:00</text>
+              <text x="670" y="145" class="svg-axis-label" text-anchor="middle">Now</text>
+            </svg>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 6: POLICIES & RULES
+             ================================================================ -->
+        <section class="page-view" id="view-policies-rules">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Policies &amp; Rules</h2>
+              <p>Person 1 Policy Architecture: dynamic capability whitelisting, transaction caps, and fail-closed timeout guards.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="showToast('Policies validated &amp; synchronized with PostgreSQL.', 'success')">Deploy Policies</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">OPA REGO ARCHITECTURE</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Deterministic Boundary Specs</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Declarative Action Whitelists &amp; Boundary Enforcement
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Deterministic runtime policy evaluation engine executing sub-15ms OPA Rego constraints, single-transaction ceiling verification, and time-of-day operational locks.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">8 Enforced</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Active Rego Rules</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Deterministic</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&lt;5ms</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Rego Eval Time</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/risk_shield.jpg" class="tab-visual-banner-img" alt="Policy Risk Shield">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+            <div class="glass-panel">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Active Policy Rule Definitions</h3>
+              <div id="policy-rules-detail-list">
+                <!-- Dynamically populated policies -->
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Policy Engine Specs</h3>
+              <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.8rem; color: var(--text-secondary);">
+                <div>
+                  <strong style="color: var(--text-primary);">Fail-Closed Security Model:</strong>
+                  <p style="color: var(--text-muted); margin-top: 2px;">If policy evaluation times out (>20ms) or encounters an exception, the verdict immediately blocks the request.</p>
+                </div>
+                <div>
+                  <strong style="color: var(--text-primary);">Dynamic In-Memory Registry:</strong>
+                  <p style="color: var(--text-muted); margin-top: 2px;">Synchronized in real-time with PostgreSQL <code>agents</code> and <code>policies</code> tables.</p>
+                </div>
+                <div>
+                  <strong style="color: var(--text-primary);">Supported Verification Steps:</strong>
+                  <ul style="margin-left: 20px; margin-top: 4px; color: var(--text-muted);">
+                    <li>Agent active status validation</li>
+                    <li>Action whitelist matching</li>
+                    <li>Single transaction maximum limit</li>
+                    <li>Operating time-of-day window check</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 7: SPEND & BUDGETS
+             ================================================================ -->
+        <section class="page-view" id="view-spend-budgets">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Spend &amp; Budgets</h2>
+              <p>Real-time multi-window rolling spend tracker, budget reservations, and cap rollover logic.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="showToast('Spend limits synced with PostgreSQL gateway.', 'success')">Save Budget Rules</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">TREASURY GUARD</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Multi-Window Rolling Velocity</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Real-Time Fleet Liquidity &amp; Rolling Caps
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Automated per-agent reservation limits and velocity controls prevent cascading financial losses and runway burn.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&euro;1,00,000</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Daily Cap Pool</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&euro;42,580</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Committed Today</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&euro;57,420</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Safe Headroom</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/budget_vault.jpg" class="tab-visual-banner-img" alt="Digital Treasury Vault">
+          </div>
+
+          <div class="stats-grid-3">
+            <div class="stat-card">
+              <span class="stat-title">Fleet Daily Cap</span>
+              <div class="stat-value">&euro;1,00,000</div>
+              <div class="stat-footer">Across all 3 agents</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Committed Today</span>
+              <div class="stat-value">&euro;42,580</div>
+              <div class="stat-footer">&euro;57,420 Remaining</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Monthly Rollover Pool</span>
+              <div class="stat-value">&euro;15,50,000</div>
+              <div class="stat-footer">Resets 1st of month</div>
+            </div>
+          </div>
+
+          <!-- Cumulative Fleet Burn-Rate vs Cap Trajectory Chart -->
+          <div class="chart-card" style="margin-bottom: 24px;">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Cumulative Fleet Burn-Rate vs Ceiling Trajectory</h3>
+                <p class="chart-subtitle">Real-time hourly spend velocity against maximum limit threshold</p>
+              </div>
+              <div class="chart-pills">
+                <button class="chart-pill active">Today</button>
+                <button class="chart-pill">Yesterday</button>
+                <button class="chart-pill">7-Day Avg</button>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 700 200" class="svg-chart" style="width: 100%; height: 200px;">
+              <defs>
+                <linearGradient id="spendGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#059669" stop-opacity="0.2" />
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <line x1="50" y1="30" x2="680" y2="30" stroke="#fca5a5" stroke-dasharray="4 4" stroke-width="1.5" />
+              <text x="675" y="24" font-size="10" font-weight="700" fill="#e11d48" text-anchor="end">Daily Cap Ceiling (&euro;100k)</text>
+
+              <line x1="50" y1="75" x2="680" y2="75" class="svg-grid-line" />
+              <line x1="50" y1="120" x2="680" y2="120" class="svg-grid-line" />
+              <line x1="50" y1="165" x2="680" y2="165" class="svg-grid-line" />
+              
+              <text x="40" y="34" class="svg-axis-label" text-anchor="end">&euro;100k</text>
+              <text x="40" y="79" class="svg-axis-label" text-anchor="end">&euro;75k</text>
+              <text x="40" y="124" class="svg-axis-label" text-anchor="end">&euro;50k</text>
+              <text x="40" y="169" class="svg-axis-label" text-anchor="end">&euro;25k</text>
+
+              <!-- Burn-rate Area -->
+              <path d="M 60 165 C 140 160, 200 150, 280 135 C 360 120, 420 100, 500 90 C 560 84, 620 78, 670 75 L 670 165 L 60 165 Z" fill="url(#spendGrad)" />
+              <path d="M 60 165 C 140 160, 200 150, 280 135 C 360 120, 420 100, 500 90 C 560 84, 620 78, 670 75" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+
+              <circle cx="60" cy="165" r="4.5" class="svg-data-point" stroke="#000000" />
+              <circle cx="280" cy="135" r="4.5" class="svg-data-point" stroke="#000000" />
+              <circle cx="500" cy="90" r="4.5" class="svg-data-point" stroke="#000000" />
+              <circle cx="670" cy="75" r="5" fill="#000000" stroke="#ffffff" stroke-width="2" />
+
+              <text x="60" y="188" class="svg-axis-label" text-anchor="middle">06:00</text>
+              <text x="180" y="188" class="svg-axis-label" text-anchor="middle">09:00</text>
+              <text x="300" y="188" class="svg-axis-label" text-anchor="middle">12:00</text>
+              <text x="420" y="188" class="svg-axis-label" text-anchor="middle">15:00</text>
+              <text x="540" y="188" class="svg-axis-label" text-anchor="middle">18:00</text>
+              <text x="670" y="188" class="svg-axis-label" text-anchor="middle">Current</text>
+            </svg>
+          </div>
+
+          <!-- Split Lower: Agent Multi-Line Spend Velocity Graph & Donut Allocation Chart -->
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px;">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="chart-title">Agent Velocity Comparison</h3>
+                  <p class="chart-subtitle">Real-time hourly spend velocity tracked per individual agent node</p>
+                </div>
+                <div style="display: flex; gap: 14px; align-items: center;">
+                  <div style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #0f172a;"></span>
+                    <span style="font-weight: 700; color: #000000;">Servicing</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                    <span style="font-weight: 700; color: #000000;">Travel</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #6366f1;"></span>
+                    <span style="font-weight: 700; color: #000000;">Rewards</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Multi-Line Spend Velocity SVG Graph -->
+              <svg viewBox="0 0 550 160" class="svg-chart" style="width: 100%; height: 160px; margin-bottom: 16px;">
+                <line x1="45" y1="25" x2="530" y2="25" class="svg-grid-line" />
+                <line x1="45" y1="65" x2="530" y2="65" class="svg-grid-line" />
+                <line x1="45" y1="105" x2="530" y2="105" class="svg-grid-line" />
+                <line x1="45" y1="140" x2="530" y2="140" class="svg-grid-line" />
+
+                <text x="38" y="29" class="svg-axis-label" text-anchor="end">&euro;25k</text>
+                <text x="38" y="69" class="svg-axis-label" text-anchor="end">&euro;15k</text>
+                <text x="38" y="109" class="svg-axis-label" text-anchor="end">&euro;5k</text>
+                <text x="38" y="144" class="svg-axis-label" text-anchor="end">&euro;0</text>
+
+                <!-- Servicing Agent (Black curve) -->
+                <path d="M 50 140 C 110 135, 170 120, 230 95 C 290 70, 350 55, 410 45 C 460 40, 500 36, 520 35" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Travel Agent (Emerald curve) -->
+                <path d="M 50 140 C 110 140, 170 130, 230 110 C 290 85, 350 68, 410 60 C 460 55, 500 52, 520 50" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Rewards Agent (Indigo curve) -->
+                <path d="M 50 140 C 110 138, 170 135, 230 125 C 290 115, 350 100, 410 92 C 460 88, 500 85, 520 82" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" />
+
+                <circle cx="520" cy="35" r="4" fill="#0f172a" />
+                <circle cx="520" cy="50" r="4" fill="#059669" />
+                <circle cx="520" cy="82" r="4" fill="#6366f1" />
+
+                <text x="50" y="155" class="svg-axis-label" text-anchor="middle">06:00</text>
+                <text x="165" y="155" class="svg-axis-label" text-anchor="middle">10:00</text>
+                <text x="280" y="155" class="svg-axis-label" text-anchor="middle">14:00</text>
+                <text x="395" y="155" class="svg-axis-label" text-anchor="middle">18:00</text>
+                <text x="510" y="155" class="svg-axis-label" text-anchor="middle">Current</text>
+              </svg>
+
+              <!-- Dynamic Agent Breakdown Chips -->
+              <div id="spend-allocation-container">
+                <!-- Dynamically populated spend allocation items -->
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 class="chart-title">Fleet Budget Share</h3>
+                  <p class="chart-subtitle">Relative capital allocation across agents</p>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+                <svg viewBox="0 0 200 200" width="160" height="160">
+                  <circle cx="100" cy="100" r="70" fill="none" stroke="#f1f5f9" stroke-width="22" />
+                  <!-- Servicing 36% (162deg) -->
+                  <circle cx="100" cy="100" r="70" fill="none" stroke="#0f172a" stroke-width="22" stroke-dasharray="158 440" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <!-- Travel 36% -->
+                  <circle cx="100" cy="100" r="70" fill="none" stroke="#059669" stroke-width="22" stroke-dasharray="158 440" stroke-dashoffset="-162" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <!-- Rewards 28% -->
+                  <circle cx="100" cy="100" r="70" fill="none" stroke="#94a3b8" stroke-width="22" stroke-dasharray="120 440" stroke-dashoffset="-324" stroke-linecap="round" transform="rotate(-90 100 100)" />
+                  <text x="100" y="96" text-anchor="middle" font-size="18" font-weight="800" fill="#000000">&euro;70k</text>
+                  <text x="100" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8" text-transform="uppercase">Daily Pool</text>
+                </svg>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #0f172a;"></span>
+                      <span style="font-weight: 600; color: #000000;">Servicing Agent</span>
+                    </div>
+                    <strong style="color: #000000;">&euro;25,000 (36%)</strong>
+                  </div>
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                      <span style="font-weight: 600; color: #000000;">Travel Agent</span>
+                    </div>
+                    <strong style="color: #000000;">&euro;25,000 (36%)</strong>
+                  </div>
+                  <div class="donut-legend-item">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 8px; height: 8px; border-radius: 50%; background: #94a3b8;"></span>
+                      <span style="font-weight: 600; color: #000000;">Rewards Agent</span>
+                    </div>
+                    <strong style="color: #000000;">&euro;20,000 (28%)</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 8: KILL SWITCH (CIRCUIT BREAKER CONTROL ROOM)
+             ================================================================ -->
+        <section class="page-view" id="view-kill-switch">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Emergency Kill Switch</h2>
+              <p>Instant circuit breakers to halt individual agents or sever the entire fleet during black-swan events.</p>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-terminated">CIRCUIT BREAKER CONTROL</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Emergency Isolation Infrastructure</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Autonomous Fleet Circuit Breakers &amp; Master Sever
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Sub-second credential revocation, gateway connection termination, and spend wallet freeze during black-swan agent hallucinations or anomalous execution bursts.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">0/3</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Active Halts</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">&lt;250ms</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Global Propagation</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Fail-Safe Reliability</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/agent_processor.jpg" class="tab-visual-banner-img" alt="Neural Circuit Breaker Hardware">
+          </div>
+
+          <div class="circuit-breaker-box">
+            <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary);">MASTER CIRCUIT BREAKER</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 500px; margin: 8px auto 0 auto;">
+              Triggering this immediately halts all autonomous financial agents across the network. Zero new actions will be approved.
+            </p>
+
+            <button class="big-red-button" onclick="triggerMasterKillSwitch()">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-bottom: 6px;">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>HALT FLEET</span>
+            </button>
+
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">
+              Status: <span id="global-kill-status-text" style="color: var(--accent-primary); font-weight: 700;">CIRCUIT ARMED &bull; NORMAL OPERATIONS</span>
+            </div>
+            <button class="btn-secondary" id="btn-reset-kill-switch" onclick="resetMasterKillSwitch()" style="margin: 0 auto; font-size: 0.78rem; padding: 8px 16px;">
+              Reset Circuit Breaker &amp; Resume Fleet
+            </button>
+          </div>
+
+          <div class="glass-panel" style="margin-top: 24px;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Individual Agent Circuit Breakers</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;" id="individual-kill-switches">
+              <!-- Rendered individual agent kill switches -->
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 9: AUDIT LEDGER (SHA-256 BLOCKCHAIN EXPLORER)
+             ================================================================ -->
+        <section class="page-view" id="view-audit-ledger">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Cryptographic Audit Ledger</h2>
+              <p>Immutable, append-only SHA-256 hash-chained ledger providing mathematical tamper-evidence for bank regulators.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="verifyLedgerIntegrity()">Verify Cryptographic Chain</button>
+              <button class="btn-danger" onclick="simulateTamperAttack()">Simulate Tamper Attack</button>
+              <button class="btn-secondary" onclick="exportComplianceCSV()">Export Compliance CSV</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">SHA-256 HASH CHAIN</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Mathematical Proof of Compliance</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Cryptographic Tamper-Evident Ledger
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Every autonomous action block hashes previous block hash + request ID + agent ID + timestamp + verdict + amount, preventing retroactive alteration.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">100%</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Chain Integrity</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">256-bit</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">SHA Resistance</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;" id="audit-block-count">Blocks: 7</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Sealed Records</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/audit_ledger.jpg" class="tab-visual-banner-img" alt="Cryptographic Audit Block">
+          </div>
+
+          <!-- Block Explorer -->
+          <div class="hash-chain-list" id="audit-chain-explorer">
+            <!-- Dynamically rendered cryptographic blocks -->
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 10: REPORTS
+             ================================================================ -->
+        <section class="page-view" id="view-reports">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Compliance &amp; Reports</h2>
+              <p>Generate regulator-ready compliance artifacts for risk auditors and compliance officers.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="exportComplianceCSV()">Download All Logs CSV</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">REGULATORY COMPLIANCE</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Cryptographic Audit Deliverables</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Regulator-Ready Compliance &amp; Cryptographic Proofs
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Mathematical proof-of-compliance artifacts ready for financial regulators. Includes full SHA-256 block chains, ECB Article 14 risk declarations, and ML anomaly outlier distributions.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">3 Ready</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Audit Packs</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">SHA-256</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Chain Validated</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">Bank-Grade</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Security Tier</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/reports_compliance.jpg" class="tab-visual-banner-img" alt="Compliance Reports Stack">
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <div class="glass-panel glass-panel-hover" style="display: flex; flex-direction: column;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); color: #000000;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <span class="badge badge-active">UPDATED LIVE</span>
+              </div>
+              <h4 style="font-size: 1.05rem; font-weight: 800; color: #000000; margin-bottom: 4px;">Audit Trail Ledger CSV</h4>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace; margin-bottom: 10px;">Size: 42 KB &bull; SHA-256 Verified</span>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 18px; flex: 1;">Complete tamper-evident execution log with all block hashes, timestamps, agent scopes, and policy verdicts.</p>
+              <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="exportComplianceCSV()">Export CSV</button>
+            </div>
+
+            <div class="glass-panel glass-panel-hover" style="display: flex; flex-direction: column;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); color: #000000;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="badge badge-active">EU / SEC</span>
+              </div>
+              <h4 style="font-size: 1.05rem; font-weight: 800; color: #000000; margin-bottom: 4px;">ECB &amp; SEC Audit Pack</h4>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace; margin-bottom: 10px;">Standard: Article 14 &bull; Format: PDF/JSON</span>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 18px; flex: 1;">Formatted compliance summary conforming to ECB Article 14 human oversight and SEC Rule 15c3-5 market access controls.</p>
+              <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="showToast('Generated Compliance Audit Pack.', 'success')">Generate Pack</button>
+            </div>
+
+            <div class="glass-panel glass-panel-hover" style="display: flex; flex-direction: column;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); color: #000000;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <span class="badge badge-hitl">ML TELEMETRY</span>
+              </div>
+              <h4 style="font-size: 1.05rem; font-weight: 800; color: #000000; margin-bottom: 4px;">Isolation Forest Outlier Log</h4>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace; margin-bottom: 10px;">Drift Score: 0.04 &bull; Format: JSON</span>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 18px; flex: 1;">Machine learning anomaly detector drift telemetry, out-of-distribution distribution flags, and risk scores.</p>
+              <button class="btn-secondary" style="width: 100%; justify-content: center;" onclick="showToast('Exported Anomaly Logs.', 'success')">Download JSON</button>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 11: AGENT MANAGEMENT
+             ================================================================ -->
+        <section class="page-view" id="view-agent-management">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>Agent Management</h2>
+              <p>Register new financial agents into the runtime governance layer and define their initial constraints.</p>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">FLEET PROVISIONING</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Zero-Trust Node Onboarding</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                Autonomous Agent Registration &amp; Provisioning
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Enroll autonomous financial agents with deterministic spend caps, operating hours, and cryptographic policy gateway keys synchronized to PostgreSQL.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">3 Active</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Current Nodes</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">mTLS Auth</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Gateway Security</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">Instant</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Policy Sync</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/agent_processor.jpg" class="tab-visual-banner-img" alt="Agent Micro-Architecture Chip">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px;">
+            <div class="glass-panel">
+              <h3 style="font-size: 1.1rem; font-weight: 800; color: #000000; margin-bottom: 16px;">Register New Agent Node</h3>
+              <form id="register-agent-form" onsubmit="handleAgentRegistration(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 700; color: #000000;">Agent Identifier (agent_id)</label>
+                  <input type="text" id="reg-agent-id" class="search-box" style="margin-top: 6px; padding: 10px;" value="lending-agent-01" required>
+                </div>
+
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 700; color: #000000;">Display Name</label>
+                  <input type="text" id="reg-agent-name" class="search-box" style="margin-top: 6px; padding: 10px;" value="Micro-Lending Credit Underwriting Agent" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                  <div>
+                    <label style="font-size: 0.75rem; font-weight: 700; color: #000000;">Single Transaction Ceiling (&euro;)</label>
+                    <input type="number" id="reg-single-limit" class="search-box" style="margin-top: 6px; padding: 10px;" value="30000" required>
+                  </div>
+                  <div>
+                    <label style="font-size: 0.75rem; font-weight: 700; color: #000000;">Daily Spend Cap (&euro;)</label>
+                    <input type="number" id="reg-daily-cap" class="search-box" style="margin-top: 6px; padding: 10px;" value="150000" required>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 700; color: #000000;">Whitelisted Action Types (comma separated)</label>
+                  <input type="text" id="reg-actions" class="search-box" style="margin-top: 6px; padding: 10px;" value="disburse_loan, assess_cibil, approve_credit" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="justify-content: center; padding: 12px; margin-top: 8px;">
+                  Register Agent with Governance Gateway &rarr;
+                </button>
+              </form>
+            </div>
+
+            <!-- Zero-Trust Architecture Checklist -->
+            <div class="glass-panel" style="display: flex; flex-direction: column; gap: 16px;">
+              <h3 style="font-size: 1.05rem; font-weight: 800; color: #000000;">Onboarding Security Protocols</h3>
+              
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                  <strong style="font-size: 0.82rem; color: #000000;">Strict Spend Caps</strong>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-secondary); line-height: 1.45;">
+                  Agents cannot execute requests exceeding their single ceiling or rolling daily wallet balance without supervisor override.
+                </p>
+              </div>
+
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                  <strong style="font-size: 0.82rem; color: #000000;">OPA Rego Whitelists</strong>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-secondary); line-height: 1.45;">
+                  Any action outside the declared capabilities is blocked fail-closed within 15 milliseconds.
+                </p>
+              </div>
+
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #059669;"></span>
+                  <strong style="font-size: 0.82rem; color: #000000;">Cryptographic Audit Chain</strong>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-secondary); line-height: 1.45;">
+                  Every action request is mathematically hashed with SHA-256 and appended to the immutable audit log before approval.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ================================================================
+             PAGE 12: SYSTEM SETTINGS (STANDARD APP SETTINGS)
+             ================================================================ -->
+        <section class="page-view" id="view-system-settings">
+          
+          <div class="page-header">
+            <div class="page-header-info">
+              <h2>System Settings</h2>
+              <p>Manage workspace profile, security alerting channels, and operator access controls.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" onclick="showToast('Settings successfully saved.', 'success')">Save Changes</button>
+            </div>
+          </div>
+
+          <!-- Visual Overview Banner -->
+          <div class="tab-visual-banner">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span class="badge badge-active">ENTERPRISE CONFIG</span>
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">Workspace &amp; Gateway Preferences</span>
+              </div>
+              <h3 style="font-size: 1.3rem; font-weight: 800; color: #000000; margin-bottom: 6px;">
+                System Governance &amp; Operator Access
+              </h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; max-width: 520px; margin-bottom: 16px;">
+                Configure enterprise organization identity, real-time Slack/SMS incident webhooks, fail-closed latency timeouts, and cryptographic audit parameters.
+              </p>
+              <div style="display: flex; gap: 24px;">
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">Tier-1</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Security Level</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">Active</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Slack Webhook</div>
+                </div>
+                <div>
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #000000;">20.0ms</div>
+                  <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Max Gateway Cap</div>
+                </div>
+              </div>
+            </div>
+            <img src="assets/dashboard_mockup.jpg" class="tab-visual-banner-img" alt="System Configuration Interface">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Setting 1: Organization & Fleet Workspace -->
+            <div class="glass-panel">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; border-bottom: 1px solid var(--border-light); padding-bottom: 14px;">
+                <div>
+                  <h3 style="font-size: 1.05rem; font-weight: 800; color: #000000;">Organization &amp; Workspace</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Core fleet identity, deployment cluster, and compliance domain.</p>
+                </div>
+                <span class="badge badge-active">ENTERPRISE TIER</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Organization Name</label>
+                  <input type="text" class="search-box" style="margin-top: 6px; padding: 10px;" value="Apex Global Financial Fleet Inc.">
+                </div>
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Fleet Deployment Environment</label>
+                  <select class="search-box" style="margin-top: 6px; padding: 10px; font-weight: 600;">
+                    <option selected>Production (Tier-1 Banking Gateway)</option>
+                    <option>Staging Cluster (Pre-Production)</option>
+                    <option>Sandbox Simulator</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Primary Compliance Contact</label>
+                  <input type="email" class="search-box" style="margin-top: 6px; padding: 10px;" value="governance-lead@apexfintech.internal">
+                </div>
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Audit Timezone</label>
+                  <select class="search-box" style="margin-top: 6px; padding: 10px; font-weight: 600;">
+                    <option selected>UTC / Europe (Frankfurt - ECB Standard)</option>
+                    <option>UTC / America (New York - SEC Standard)</option>
+                    <option>UTC / Asia (Singapore - MAS Standard)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Setting 2: Notification & Incident Alerting -->
+            <div class="glass-panel">
+              <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-light); padding-bottom: 14px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #000000;">Notifications &amp; Incident Dispatch</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Real-time channels for high-risk policy trips, kill switch activation, and HITL pauses.</p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 18px;">
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Security Incident Slack Webhook</label>
+                  <input type="text" class="search-box" style="margin-top: 6px; padding: 10px;" value="https://hooks.slack.com/services/T0123/B0456/sentinel-risk-alerts">
+                </div>
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Emergency SMS Dispatch (Kill Switch)</label>
+                  <input type="tel" class="search-box" style="margin-top: 6px; padding: 10px;" value="+1 (555) 019-2834">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                  <div>
+                    <strong style="font-size: 0.84rem; color: #000000;">Real-Time Browser Push Alerts</strong>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Instant audible chime on high-risk transaction intercepts</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                  <div>
+                    <strong style="font-size: 0.84rem; color: #000000;">Daily Compliance Audit Digest</strong>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Automated cryptographic ledger digest sent at 00:00 UTC</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Setting 3: Operator Access & Session Policy -->
+            <div class="glass-panel">
+              <div style="margin-bottom: 18px; border-bottom: 1px solid var(--border-light); padding-bottom: 14px;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #000000;">Operator Access &amp; Session Security</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Authentication rules and console timeout constraints for financial operators.</p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                  <div>
+                    <strong style="font-size: 0.84rem; color: #000000;">Enforce Hardware 2FA (WebAuthn)</strong>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Require hardware security key for all policy modifications</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div>
+                  <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Console Inactivity Auto-Lock</label>
+                  <select class="search-box" style="margin-top: 6px; padding: 10px; font-weight: 600;">
+                    <option selected>15 Minutes (Recommended)</option>
+                    <option>30 Minutes</option>
+                    <option>60 Minutes</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style="font-size: 0.74rem; font-weight: 700; color: #000000;">Approved Operator IP Whitelist Range</label>
+                <input type="text" class="search-box" style="margin-top: 6px; padding: 10px;" value="10.0.0.0/8, 192.168.1.0/24 (Corporate Secure VPN)">
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+
+  <!-- ====================================================================
+       ACTION EXPLAINER MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="modal-explainer">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <h3>Governance Decision Analysis</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('modal-explainer')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+          <div>
+            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Agent &amp; Requested Action</div>
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary);" id="modal-action-title">Travel Agent &bull; Book Flight</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Attempted Capital</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: var(--status-blocked);" id="modal-action-amount">&euro;20,000</div>
+          </div>
+        </div>
+
+        <!-- Groq Explanation -->
+        <div style="background: var(--accent-primary-light); border: 1px solid var(--accent-primary-border); border-left: 4px solid var(--accent-primary); border-radius: var(--radius-md); padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; color: #000000; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            GROQ LLAMA-3 AI REASONING
+          </div>
+          <div id="modal-llm-text" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-primary);">
+            Loading explanation...
+          </div>
+        </div>
+
+        <!-- Metric Details -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+            <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Policy Verification</div>
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--status-blocked); margin-top: 4px;" id="modal-policy-reason">Single Tx Ceiling Exceeded</div>
+          </div>
+          <div style="background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+            <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">ML Anomaly Outlier Score</div>
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--status-hitl); margin-top: 4px;" id="modal-anomaly-score">0.92 (High Outlier)</div>
+          </div>
+        </div>
+
+        <!-- Cryptographic Block Hash -->
+        <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px;">
+          <span style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">IMMUTABLE SHA-256 BLOCK LEDGER HASH</span>
+          <span style="font-family: monospace; font-size: 0.72rem; color: var(--accent-primary); word-break: break-all;" id="modal-hash-text">
+            40579b1a81b3b273e918c502b48d28a192837461947261829374829102938475
+          </span>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div id="modal-hitl-actions" style="display: none; gap: 8px;">
+          <button class="btn-primary" id="btn-hitl-approve" onclick="decideCurrentHitl('APPROVE')" style="font-size: 0.78rem; padding: 8px 14px;">Approve (HITL)</button>
+          <button class="btn-danger" id="btn-hitl-reject" onclick="decideCurrentHitl('REJECT')" style="font-size: 0.78rem; padding: 8px 14px;">Reject &amp; Refund Cap</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="btn-secondary" onclick="closeModal('modal-explainer')">Close</button>
+          <button class="btn-primary" onclick="closeModal('modal-explainer'); switchPage('audit-ledger')">View in Ledger &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ====================================================================
+       ACTION SIMULATOR MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="modal-simulator">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <h3>Dispatch Test Action Request</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('modal-simulator')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size: 0.8rem; color: var(--text-muted);">
+          Inject a real or anomalous financial agent request into the live Governance Engine. It evaluates against dynamic whitelists, spend caps, Isolation Forest ML model, and Groq reasoning in &lt;15ms.
+        </p>
+
+        <!-- Presets -->
+        <div>
+          <span style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">QUICK DEMO PRESETS</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
+            <button class="btn-secondary" style="font-size: 0.72rem; text-align: left; padding: 8px;" onclick="loadSimPreset('normal_flight')">Normal Flight (&euro;8,000)</button>
+            <button class="btn-secondary" style="font-size: 0.72rem; text-align: left; padding: 8px;" onclick="loadSimPreset('overspend_flight')">Overspend Flight (&euro;20,000)</button>
+            <button class="btn-secondary" style="font-size: 0.72rem; text-align: left; padding: 8px;" onclick="loadSimPreset('crypto_transfer')">Crypto Transfer (Disallowed)</button>
+            <button class="btn-secondary" style="font-size: 0.72rem; text-align: left; padding: 8px;" onclick="loadSimPreset('burst_subsidy')">Burst Subsidy (&euro;24,000)</button>
+          </div>
+        </div>
+
+        <form id="sim-request-form" onsubmit="handleSimulatorSubmit(event)" style="display: flex; flex-direction: column; gap: 14px; margin-top: 6px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Target Agents (Multi-Agent Selection)</label>
+              <label style="font-size: 0.7rem; color: var(--accent-primary); font-weight: 700; cursor: pointer;">
+                <input type="checkbox" id="sim-select-all" onchange="toggleAllSimAgents(this.checked)"> Select All
+              </label>
+            </div>
+            <div id="sim-agent-checkboxes" style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); max-height: 130px; overflow-y: auto;">
+              <!-- Dynamically populated checkboxes -->
+            </div>
+            <select id="sim-input-agent" class="search-box" style="display: none;">
+              <option value="travel-agent-01">Travel Agent (travel-agent-01)</option>
+              <option value="servicing-agent-01">Servicing Agent (servicing-agent-01)</option>
+              <option value="subsidy-agent-01">Rewards Agent (subsidy-agent-01)</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Action Type</label>
+              <input type="text" id="sim-input-action" class="search-box" style="margin-top: 4px; padding: 9px;" value="book_flight">
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Amount (&euro;)</label>
+              <input type="number" id="sim-input-amount" class="search-box" style="margin-top: 4px; padding: 9px;" value="20000">
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);">Description / Context</label>
+            <input type="text" id="sim-input-desc" class="search-box" style="margin-top: 4px; padding: 9px;" value="Executive flight booking DEL to BOM">
+          </div>
+
+          <button type="submit" class="btn-primary" style="justify-content: center; padding: 12px; margin-top: 6px;">
+            Execute Governance Evaluation &rarr;
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Main JavaScript App Controller -->
+  <script src="app.js"></script>
+</body>
+</html>
