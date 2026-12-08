@@ -1062,7 +1062,7 @@ async function syncFromBackend() {
           id: a.agent_id,
           name: a.agent_name,
           role: existing.role || `${a.agent_type} agent`,
-          type: a.agent_type === "government" ? "rewards" : (a.agent_id.includes("servicing") ? "servicing" : "travel"),
+          type: a.agent_type === "government" ? "rewards" : (a.agent_id.includes("servicing") ? "servicing" : (a.agent_type === "healthcare" || a.agent_type === "enterprise" ? "servicing" : "travel")),
           status: a.status,
           singleLimit: Number(a.single_tx_limit),
           dailyCap: Number(a.daily_spend_cap),

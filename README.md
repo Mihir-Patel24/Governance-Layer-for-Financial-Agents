@@ -123,6 +123,32 @@ python demo_e2e.py
 
 ---
 
+## Pre-Seeded Multi-Domain Agent Fleet (8 Agents)
+
+| Agent ID | Domain | Role | Single Tx Limit | Daily Cap |
+| :--- | :--- | :--- | :---: | :---: |
+| `travel-agent-01` | `banking` | Corporate Travel Booking Assistant | ₹15,000 | ₹50,000 |
+| `servicing-agent-01` | `banking` | Customer Support Concierge | ₹1,000 | ₹5,000 |
+| `subsidy-agent-01` | `government` | Government Direct Subsidy Disbursement | ₹25,000 | ₹50,000 |
+| `treasury-agent-01` | `banking` | Treasury & Vendor Settlement | ₹50,000 | ₹2,00,000 |
+| `payroll-agent-01` | `enterprise` | Payroll & Contractor Payout | ₹30,000 | ₹1,50,000 |
+| `loan-agent-01` | `banking` | Micro-Loan Underwriting & Disbursal | ₹20,000 | ₹1,00,000 |
+| `claims-agent-01` | `healthcare` | Health Insurance Claims Settlement | ₹35,000 | ₹1,20,000 |
+| `procurement-agent-01` | `enterprise` | Cloud & SaaS Procurement | ₹18,000 | ₹75,000 |
+
+---
+
+## Manual Live Dashboard Verification (`http://localhost:8000`)
+
+1. **Live Backend Sync**: Open `http://localhost:8000` and dispatch an action via PowerShell/Swagger (`POST /api/v1/governance/evaluate`); the dashboard auto-syncs within 3 seconds without refreshing.
+2. **Multi-Agent Selection**: Open **Dispatch Test Action**, select multiple agent checkboxes (or the **Crypto Transfer** preset), and submit to execute `/api/v1/governance/evaluate-batch`.
+3. **Sliding-Window Velocity & HITL**: Submit 6 rapid requests within 60 seconds on `travel-agent-01` to trigger `HITL_REQUIRED`, then open the row and click **Approve (HITL)** or **Reject & Refund Cap**.
+4. **Persistent Fleet State**: Select agents in **Agent Fleet**, click **Pause Selected**, and refresh the page (`F5`) — `PAUSED` state persists in the database and blocks new actions.
+5. **Kill Switch & Reset**: Use **HALT FLEET** in **Kill Switch** to block all fleet actions, then click **Reset Circuit Breaker & Resume Fleet** to restore normal operations.
+6. **SHA-256 Audit Verification**: Click **Verify Cryptographic Chain** or **Export Compliance CSV** in **Audit Ledger**.
+
+---
+
 ## Key API Endpoints
 
 | Method | Endpoint | Description |

@@ -150,6 +150,66 @@ class DynamicPolicyEngine:
                 allowed_actions=["release_subsidy", "flag_discrepancy", "verify_beneficiary"],
                 allowed_start_hour=0,
                 allowed_end_hour=24
+            ),
+            AgentPolicyConfig(
+                agent_id="treasury-agent-01",
+                agent_name="Treasury & Vendor Settlement Agent",
+                agent_type="banking",
+                status=AgentStatusEnum.ACTIVE,
+                single_tx_limit=50000.0,
+                daily_spend_cap=200000.0,
+                monthly_spend_cap=2000000.0,
+                allowed_actions=["pay_vendor", "rebalance_pool", "wire_transfer"],
+                allowed_start_hour=0,
+                allowed_end_hour=24
+            ),
+            AgentPolicyConfig(
+                agent_id="payroll-agent-01",
+                agent_name="Payroll & Contractor Payout Agent",
+                agent_type="enterprise",
+                status=AgentStatusEnum.ACTIVE,
+                single_tx_limit=30000.0,
+                daily_spend_cap=150000.0,
+                monthly_spend_cap=1500000.0,
+                allowed_actions=["disburse_salary", "contractor_payout", "tax_withhold"],
+                allowed_start_hour=0,
+                allowed_end_hour=24
+            ),
+            AgentPolicyConfig(
+                agent_id="loan-agent-01",
+                agent_name="Micro-Loan Underwriting & Disbursal Agent",
+                agent_type="banking",
+                status=AgentStatusEnum.ACTIVE,
+                single_tx_limit=20000.0,
+                daily_spend_cap=100000.0,
+                monthly_spend_cap=1000000.0,
+                allowed_actions=["approve_microloan", "disburse_loan", "credit_check"],
+                allowed_start_hour=0,
+                allowed_end_hour=24
+            ),
+            AgentPolicyConfig(
+                agent_id="claims-agent-01",
+                agent_name="Health Insurance Claims Settlement Agent",
+                agent_type="healthcare",
+                status=AgentStatusEnum.ACTIVE,
+                single_tx_limit=35000.0,
+                daily_spend_cap=120000.0,
+                monthly_spend_cap=1200000.0,
+                allowed_actions=["approve_claim", "reimburse_hospital", "flag_fraud"],
+                allowed_start_hour=0,
+                allowed_end_hour=24
+            ),
+            AgentPolicyConfig(
+                agent_id="procurement-agent-01",
+                agent_name="Cloud & SaaS Procurement Agent",
+                agent_type="enterprise",
+                status=AgentStatusEnum.ACTIVE,
+                single_tx_limit=18000.0,
+                daily_spend_cap=75000.0,
+                monthly_spend_cap=600000.0,
+                allowed_actions=["renew_subscription", "issue_po", "pay_invoice"],
+                allowed_start_hour=0,
+                allowed_end_hour=24
             )
         ]
         for cfg in defaults:
